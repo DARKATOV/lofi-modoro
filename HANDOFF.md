@@ -16,7 +16,9 @@
 - [x] Fuentes por defecto sin directos (los directos de YouTube caducaban).
 - [x] Fin de fase → para la música en cualquier servicio (YouTube: pausa; iframes: recarga) + alarma + diálogo.
 - [x] Opción: arrancar música al empezar un bloque de foco.
-- [x] Persistencia local (navegador).
+- [x] Fondo personalizable (color o imagen local) sin guardar datos: la imagen se usa como URL temporal `blob:` y se libera al cambiarla.
+- [x] Pensamiento del día: 40 frases originales (`lib/data/daily_thoughts.dart`), una distinta cada día y sin repetir hasta agotar la lista.
+- [x] Persistencia local (navegador) de tareas, tema, ajustes y enlaces (el fondo NO se guarda, a propósito).
 - [x] CI/CD: análisis + tests + build web + despliegue a GitHub Pages en cada push a `main`.
 - [x] Licencia: todos los derechos reservados. Hook anti-coautoría.
 
@@ -60,6 +62,9 @@ Revisar por plataforma:
 | `lib/state/music_controller.dart` | Reproductor insertado por servicio (YouTube con `postMessage`), filtros, enlaces propios, `pause()` universal |
 | `lib/data/music_sources.dart` | Fuentes por defecto (listas/podcasts) + `parseMusicLink()` para todos los servicios |
 | `lib/widgets/embed/` | `EmbedFrame`: iframe en web (`embed_frame_web.dart`) y aviso en nativo (`embed_frame_stub.dart`) |
+| `lib/state/appearance_controller.dart` | Fondo (color/imagen), solo en memoria |
+| `lib/services/image_picker/` | Selector de imagen: web (`blob:`) y stub nativo (pendiente `image_picker`) |
+| `lib/data/daily_thoughts.dart` | Frases y `thoughtOfTheDay()` |
 | `lib/services/alarm_service.dart` | Reproduce `assets/sounds/alarm.wav` |
 | `.github/workflows/deploy-pages.yml` | CI/CD a GitHub Pages |
 

@@ -15,6 +15,8 @@ Hecho en **Flutter**: hoy se publica como **app web** y el mismo código está p
 | 🎯 Tema actual | Campo "Ahora mismo" para escribir en qué estás. Se muestra encima del reloj. También puedes fijar cualquier tarea como tema con el icono 🎯. |
 | ✅ Checklist | Añadir, marcar, reordenar (arrastrar), borrar y limpiar las hechas. |
 | 🎧 Música y podcasts | Listas lofi de **YouTube / YouTube Music**, **Spotify** y **Apple Music**, y podcasts populares (La Ruina, Nadie Sabe Nada, Estirando el chicle, Entiende Tu Mente…). Puedes añadir tus enlaces de YouTube Music, Spotify, Apple Music, Apple Podcasts o **Amazon Music**. Filtros por servicio. |
+| 🖼️ Fondo | Elige un color o una imagen de tu equipo (botón 🖼️). **No se guarda nada**: la imagen no sale del navegador y al recargar vuelve el fondo por defecto. |
+| 💬 Pensamiento del día | Recuadro abajo con un pensamiento motivador original, distinto cada día. |
 | 🔔 Alarma | Al acabar cada fase **se para la música y suena una alarma** (sonido propio del proyecto), con aviso para empezar la siguiente fase. |
 | 💾 Guardado local | Tareas, tema, ajustes y listas se guardan en el navegador (sin cuentas ni servidores). |
 

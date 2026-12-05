@@ -2,6 +2,7 @@
 // Todos los derechos reservados.
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lofi_pomodoro/data/daily_thoughts.dart';
 import 'package:lofi_pomodoro/data/music_sources.dart';
 import 'package:lofi_pomodoro/state/pomodoro_controller.dart';
 
@@ -126,6 +127,30 @@ void main() {
         expect(s.playlistId, isNotNull, reason: s.name);
       }
       expect(defaultSources.where((s) => s.isPodcast).length, greaterThanOrEqualTo(5));
+    });
+  });
+
+  group('Pensamiento del día', () {
+    test('mismo pensamiento todo el día', () {
+      expect(thoughtOfTheDay(DateTime(2026, 12, 5, 8)),
+          thoughtOfTheDay(DateTime(2026, 12, 5, 23, 59)));
+    });
+
+    test('distinto cada día durante un año', () {
+      var prev = thoughtOfTheDay(DateTime(2026, 1, 1));
+      for (var i = 1; i < 366; i++) {
+        final t = thoughtOfTheDay(DateTime(2026, 1, 1).add(Duration(days: i)));
+        expect(t, isNot(prev));
+        prev = t;
+      }
+    });
+
+    test('recorre toda la lista antes de repetir', () {
+      final seen = {
+        for (var i = 0; i < dailyThoughts.length; i++)
+          thoughtOfTheDay(DateTime(2027, 3, 1).add(Duration(days: i))),
+      };
+      expect(seen.length, dailyThoughts.length);
     });
   });
 }

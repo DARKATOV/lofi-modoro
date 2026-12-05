@@ -7,6 +7,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'screens/home_screen.dart';
 import 'services/alarm_service.dart';
+import 'state/appearance_controller.dart';
 import 'state/music_controller.dart';
 import 'state/pomodoro_controller.dart';
 import 'state/tasks_controller.dart';
@@ -21,6 +22,7 @@ Future<void> main() async {
         ChangeNotifierProvider(create: (_) => PomodoroController(prefs)),
         ChangeNotifierProvider(create: (_) => TasksController(prefs)),
         ChangeNotifierProvider(create: (_) => MusicController(prefs)),
+        ChangeNotifierProvider(create: (_) => AppearanceController()),
         Provider(create: (_) => AlarmService(), dispose: (_, a) => a.dispose()),
       ],
       child: const LofiPomodoroApp(),
