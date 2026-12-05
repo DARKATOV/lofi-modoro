@@ -22,6 +22,7 @@
 **Limitaciones conocidas**
 - El código se escribió y desplegó vía CI (sin Flutter local en la sesión de creación): primera prueba manual completa pendiente.
 - No hay `pubspec.lock` en el repo: generarlo con `flutter pub get` en local y commitearlo para fijar versiones.
+- Los directos de YouTube cambian de ID cuando el canal los reinicia: si una emisora sale "Video unavailable", actualizar su ID en `lib/data/lofi_stations.dart` (ver comentario). Mejora futura: cargar las emisoras desde un JSON remoto o usar listas de reproducción, que no caducan.
 - Los anuncios del reproductor dependen de YouTube (sin anuncios solo con YouTube Premium iniciado en el navegador).
 - En web, si la pestaña está en segundo plano, el navegador puede retrasar unos segundos la alarma; el tiempo no se desfasa.
 - Los navegadores bloquean audio sin interacción previa: la alarma funciona porque el usuario ya pulsó "Empezar".

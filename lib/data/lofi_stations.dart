@@ -31,24 +31,37 @@ class LofiStation {
       );
 }
 
-/// Emisoras por defecto: directos oficiales 24/7 del canal Lofi Girl.
+/// Emisoras por defecto: directos oficiales 24/7 del canal Lofi Girl
+/// (IDs comprobados el 5 dic 2026 en youtube.com/@LofiGirl/streams).
+/// OJO: Lofi Girl cambia el ID cuando reinicia un directo; si alguno sale
+/// "Video unavailable", coge el nuevo ID de esa página y cámbialo aquí.
 /// Se reproducen con el reproductor embebido oficial de YouTube; la app no
-/// descarga ni redistribuye el audio. Se pueden cambiar o ampliar aquí.
+/// descarga ni redistribuye el audio.
 const defaultStations = <LofiStation>[
   LofiStation(
     name: 'lofi hip hop radio 📚',
     subtitle: 'Lofi Girl · beats to relax/study to',
-    videoId: 'jfKfPfyJRdk',
+    videoId: 'rFZHOHl-L8A',
+  ),
+  LofiStation(
+    name: 'jazz lofi radio 🎷',
+    subtitle: 'Lofi Girl · beats to chill/study to',
+    videoId: 'E2vONfzoyRI',
+  ),
+  LofiStation(
+    name: 'relaxing piano radio 🎹',
+    subtitle: 'Lofi Girl · calm music to focus to',
+    videoId: 'N0snMcR6aaA',
+  ),
+  LofiStation(
+    name: 'chill guitar radio 🎸',
+    subtitle: 'Lofi Girl · music to study/relax to',
+    videoId: 'E_XmwjgRLz8',
   ),
   LofiStation(
     name: 'lofi hip hop radio 💤',
     subtitle: 'Lofi Girl · beats to sleep/chill to',
-    videoId: 'rUxyKA_-grg',
-  ),
-  LofiStation(
-    name: 'peaceful piano radio 🎹',
-    subtitle: 'Lofi Girl · music to focus/study to',
-    videoId: 'nWjC1RnLYbM',
+    videoId: 'JD-kMIpDfnY',
   ),
   LofiStation(
     name: 'synthwave radio 🌌',
