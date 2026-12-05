@@ -33,7 +33,7 @@ jobs:
       - run: flutter test
 
       - name: Build web
-        run: flutter build web --release --base-href "/${{ github.event.repository.name }}/"
+        run: flutter build web --release --no-tree-shake-icons --base-href "/${{ github.event.repository.name }}/"
 
       - if: github.event_name != 'pull_request'
         uses: actions/configure-pages@v5

@@ -47,5 +47,5 @@ flutter pub get
 flutter run -d chrome
 flutter analyze
 flutter test
-flutter build web --release --base-href "/lofi-pomodoro/"
+flutter build web --release --no-tree-shake-icons --base-href "/lofi-pomodoro/"
 ```
