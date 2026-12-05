@@ -150,9 +150,27 @@ class _HomeScreenState extends State<HomeScreen> {
               child: ColoredBox(color: Colors.black.withValues(alpha: look.dim)),
             ),
           ],
-          SafeArea(child: _buildContent(context, topic)),
+          SafeArea(
+            child: _withCardLook(context, look, _buildContent(context, topic)),
+          ),
         ],
       ),
+    );
+  }
+
+  /// Con un color elegido, las tarjetas se ven algo transparentes.
+  Widget _withCardLook(
+      BuildContext context, AppearanceController look, Widget child) {
+    if (!look.colorChosen) return child;
+    final theme = Theme.of(context);
+    final base = theme.cardTheme.color ?? theme.colorScheme.surface;
+    return Theme(
+      data: theme.copyWith(
+        cardTheme: theme.cardTheme.copyWith(
+          color: base.withValues(alpha: AppearanceController.translucentCardAlpha),
+        ),
+      ),
+      child: child,
     );
   }
 

@@ -24,10 +24,18 @@ class AppearanceController extends ChangeNotifier {
   ];
 
   Color _color = defaultColor;
+  bool _colorChosen = false;
   String? _imageUrl;
   double _dim = 0.45;
 
   Color get color => _color;
+
+  /// `true` si la persona ha elegido un color: las tarjetas se vuelven
+  /// algo transparentes para que se vea el color de fondo.
+  bool get colorChosen => _colorChosen;
+
+  /// Opacidad de las tarjetas cuando se ha elegido un color.
+  static const translucentCardAlpha = 0.68;
   String? get imageUrl => _imageUrl;
   bool get hasImage => _imageUrl != null;
   bool get canPickImage => canPickBackgroundImage;
@@ -37,6 +45,7 @@ class AppearanceController extends ChangeNotifier {
 
   void setColor(Color c) {
     _color = c;
+    _colorChosen = true;
     notifyListeners();
   }
 
@@ -64,6 +73,7 @@ class AppearanceController extends ChangeNotifier {
   void reset() {
     clearImage();
     _color = defaultColor;
+    _colorChosen = false;
     _dim = 0.45;
     notifyListeners();
   }
