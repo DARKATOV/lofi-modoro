@@ -1,0 +1,12 @@
+#!/bin/sh
+# Regla del repo: los commits son solo de DARKATOV.
+# Elimina cualquier línea de coautoría o firma automática de asistentes de IA.
+MSG="$1"
+sed -i.bak \
+  -e '/^[Cc]o-[Aa]uthored-[Bb]y:/d' \
+  -e '/^Claude-Session:/d' \
+  -e '/[Gg]enerated with \[\?Claude/d' \
+  -e '/claude\.ai\/code/d' \
+  "$MSG" && rm -f "$MSG.bak"
+# Quita líneas vacías sobrantes al final
+printf '%s\n' "$(cat "$MSG")" > "$MSG"

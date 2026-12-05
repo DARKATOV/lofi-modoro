@@ -1,0 +1,17 @@
+{
+  "name": "Lofi Pomodoro",
+  "short_name": "Pomodoro",
+  "start_url": ".",
+  "display": "standalone",
+  "background_color": "#120E1C",
+  "theme_color": "#120E1C",
+  "description": "Pomodoro con checklist, tema actual y música lofi. © ATO LABS · DARKATOV.",
+  "orientation": "any",
+  "prefer_related_applications": false,
+  "icons": [
+    {"src": "icons/Icon-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "icons/Icon-512.png", "sizes": "512x512", "type": "image/png"},
+    {"src": "icons/Icon-maskable-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable"},
+    {"src": "icons/Icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}
