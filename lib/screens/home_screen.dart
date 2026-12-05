@@ -17,6 +17,7 @@ import '../widgets/daily_thought_card.dart';
 import '../widgets/focus_topic_card.dart';
 import '../widgets/lofi_player_card.dart';
 import '../widgets/settings_dialog.dart';
+import '../widgets/support_card.dart';
 import '../widgets/timer_card.dart';
 
 class HomeScreen extends StatefulWidget {
@@ -219,6 +220,8 @@ class _HomeScreenState extends State<HomeScreen> {
                     content,
                     const SizedBox(height: 24),
                     const DailyThoughtCard(),
+                    const SizedBox(height: 16),
+                    const SupportCard(),
                     const SizedBox(height: 16),
                     Text(
                       '© 2026 ATO LABS · DARKATOV. Todos los derechos reservados.',
