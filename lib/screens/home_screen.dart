@@ -10,6 +10,7 @@ import '../state/appearance_controller.dart';
 import '../state/music_controller.dart';
 import '../state/pomodoro_controller.dart';
 import '../state/tasks_controller.dart';
+import '../widgets/app_title.dart';
 import '../widgets/background_sheet.dart';
 import '../widgets/checklist_card.dart';
 import '../widgets/daily_thought_card.dart';
@@ -120,7 +121,8 @@ class _HomeScreenState extends State<HomeScreen> {
       backgroundColor: look.color,
       appBar: AppBar(
         backgroundColor: Colors.transparent,
-        title: const Text('🍅 Lofi Pomodoro'),
+        titleSpacing: 16,
+        title: const AppTitle(),
         actions: [
           IconButton(
             tooltip: 'Fondo',
