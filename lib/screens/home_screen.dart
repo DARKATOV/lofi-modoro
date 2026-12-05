@@ -19,6 +19,7 @@ import '../widgets/lofi_player_card.dart';
 import '../widgets/settings_dialog.dart';
 import '../widgets/support_card.dart';
 import '../widgets/timer_card.dart';
+import '../widgets/weather_card.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -196,6 +197,8 @@ class _HomeScreenState extends State<HomeScreen> {
             const FocusTopicCard(),
             const SizedBox(height: 16),
             const ChecklistCard(),
+            const SizedBox(height: 16),
+            const WeatherCard(),
           ];
           const right = LofiPlayerCard();
 
