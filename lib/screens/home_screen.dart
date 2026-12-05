@@ -6,10 +6,13 @@ import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
 import '../services/alarm_service.dart';
+import '../state/appearance_controller.dart';
 import '../state/music_controller.dart';
 import '../state/pomodoro_controller.dart';
 import '../state/tasks_controller.dart';
+import '../widgets/background_sheet.dart';
 import '../widgets/checklist_card.dart';
+import '../widgets/daily_thought_card.dart';
 import '../widgets/focus_topic_card.dart';
 import '../widgets/lofi_player_card.dart';
 import '../widgets/settings_dialog.dart';
@@ -111,12 +114,19 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   Widget build(BuildContext context) {
     final topic = context.select<TasksController, String>((c) => c.focusTopic);
+    final look = context.watch<AppearanceController>();
 
     return Scaffold(
+      backgroundColor: look.color,
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         title: const Text('🍅 Lofi Pomodoro'),
         actions: [
+          IconButton(
+            tooltip: 'Fondo',
+            icon: const Icon(Icons.wallpaper),
+            onPressed: () => showBackgroundSheet(context),
+          ),
           IconButton(
             tooltip: 'Ajustes',
             icon: const Icon(Icons.tune),
@@ -125,7 +135,29 @@ class _HomeScreenState extends State<HomeScreen> {
           const SizedBox(width: 8),
         ],
       ),
-      body: LayoutBuilder(
+      extendBodyBehindAppBar: look.hasImage,
+      body: Stack(
+        children: [
+          if (look.hasImage) ...[
+            Positioned.fill(
+              child: Image.network(
+                look.imageUrl!,
+                fit: BoxFit.cover,
+                errorBuilder: (_, __, ___) => const SizedBox.shrink(),
+              ),
+            ),
+            Positioned.fill(
+              child: ColoredBox(color: Colors.black.withValues(alpha: look.dim)),
+            ),
+          ],
+          SafeArea(child: _buildContent(context, topic)),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildContent(BuildContext context, String topic) {
+    return LayoutBuilder(
         builder: (context, c) {
           final wide = c.maxWidth >= 920;
           final left = [
@@ -166,6 +198,8 @@ class _HomeScreenState extends State<HomeScreen> {
                   children: [
                     content,
                     const SizedBox(height: 24),
+                    const DailyThoughtCard(),
+                    const SizedBox(height: 16),
                     Text(
                       '© 2026 ATO LABS · DARKATOV. Todos los derechos reservados.',
                       style: Theme.of(context).textTheme.bodySmall,
@@ -176,7 +210,6 @@ class _HomeScreenState extends State<HomeScreen> {
             ),
           );
         },
-      ),
     );
   }
 }

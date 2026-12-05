@@ -2,7 +2,8 @@
 // Todos los derechos reservados.
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:lofi_pomodoro/data/lofi_stations.dart';
+import 'package:lofi_pomodoro/data/daily_thoughts.dart';
+import 'package:lofi_pomodoro/data/music_sources.dart';
 import 'package:lofi_pomodoro/state/pomodoro_controller.dart';
 
 void main() {
@@ -45,33 +46,111 @@ void main() {
     });
   });
 
-  group('parseYoutubeLink', () {
+  group('parseMusicLink', () {
     test('YouTube Music con lista', () {
-      final s = parseYoutubeLink(
+      final s = parseMusicLink(
         'https://music.youtube.com/watch?v=jfKfPfyJRdk&list=PLabcdefghijklmnop',
       )!;
+      expect(s.provider, MusicProvider.youtube);
       expect(s.videoId, 'jfKfPfyJRdk');
       expect(s.playlistId, 'PLabcdefghijklmnop');
     });
 
-    test('playlist suelta', () {
-      final s = parseYoutubeLink(
-        'https://music.youtube.com/playlist?list=PLabcdefghijklmnop',
-      )!;
-      expect(s.videoId, isNull);
-      expect(s.playlistId, 'PLabcdefghijklmnop');
+    test('lista corta de YouTube', () {
+      final s = parseMusicLink('https://www.youtube.com/playlist?list=PLHD44KRu8Ods')!;
+      expect(s.playlistId, 'PLHD44KRu8Ods');
     });
 
     test('youtu.be y /live/', () {
-      expect(parseYoutubeLink('https://youtu.be/jfKfPfyJRdk')!.videoId,
-          'jfKfPfyJRdk');
-      expect(parseYoutubeLink('youtube.com/live/jfKfPfyJRdk')!.videoId,
-          'jfKfPfyJRdk');
+      expect(parseMusicLink('https://youtu.be/jfKfPfyJRdk')!.videoId, 'jfKfPfyJRdk');
+      expect(parseMusicLink('youtube.com/live/jfKfPfyJRdk')!.videoId, 'jfKfPfyJRdk');
+    });
+
+    test('Spotify lista, podcast y URI', () {
+      final p = parseMusicLink(
+        'https://open.spotify.com/intl-es/playlist/37i9dQZF1DWWQRwui0ExPn?si=abc',
+      )!;
+      expect(p.provider, MusicProvider.spotify);
+      expect(p.embedUrl, startsWith('https://open.spotify.com/embed/playlist/37i9dQZF1DWWQRwui0ExPn'));
+      expect(p.isPodcast, isFalse);
+      final show = parseMusicLink('https://open.spotify.com/show/2hH5wXIG5SCCSxbcbKsyg8')!;
+      expect(show.isPodcast, isTrue);
+      expect(parseMusicLink('spotify:album:4AEoJIz3jMwwtIHzRawsli')!.embedUrl,
+          contains('/embed/album/'));
+    });
+
+    test('código iframe de Spotify', () {
+      final s = parseMusicLink(
+        '<iframe style="border-radius:12px" src="https://open.spotify.com/embed/playlist/0vvXsWCC9xrXsKd4FyS8kM?utm_source=generator" width="100%"></iframe>',
+      )!;
+      expect(s.id, 'spotify:playlist:0vvXsWCC9xrXsKd4FyS8kM');
+    });
+
+    test('Apple Music y Apple Podcasts', () {
+      final a = parseMusicLink(
+        'https://music.apple.com/es/playlist/lo-fi-chill/pl.1d5ead185d8a4a9089f3b952770b762c',
+      )!;
+      expect(a.provider, MusicProvider.appleMusic);
+      expect(a.embedUrl,
+          'https://embed.music.apple.com/es/playlist/lo-fi-chill/pl.1d5ead185d8a4a9089f3b952770b762c');
+      final p = parseMusicLink('https://podcasts.apple.com/es/podcast/la-ruina/id1234')!;
+      expect(p.isPodcast, isTrue);
+      expect(p.embedUrl, startsWith('https://embed.podcasts.apple.com/'));
+    });
+
+    test('Amazon Music: embed sí, enlace normal solo abrir', () {
+      final e = parseMusicLink(
+        'https://music.amazon.com/embed/B0FB2X29S2/?id=buw78Nut1c&marketplaceId=ATVPDKIKX0DER&musicTerritory=US',
+      )!;
+      expect(e.provider, MusicProvider.amazonMusic);
+      expect(e.isEmbeddable, isTrue);
+      final n = parseMusicLink('https://music.amazon.es/playlists/B0ABCDEF12')!;
+      expect(n.isEmbeddable, isFalse);
+    });
+
+    test('URL del reproductor de YouTube', () {
+      expect(parseMusicLink('https://www.youtube.com/playlist?list=PLHD44KRu8Ods')!.playerUrl,
+          'https://www.youtube.com/embed/videoseries?list=PLHD44KRu8Ods&enablejsapi=1&rel=0&playsinline=1');
+      expect(parseMusicLink('https://youtu.be/jfKfPfyJRdk')!.playerUrl,
+          startsWith('https://www.youtube.com/embed/jfKfPfyJRdk?enablejsapi=1'));
     });
 
     test('rechaza basura', () {
-      expect(parseYoutubeLink('hola'), isNull);
-      expect(parseYoutubeLink('https://example.com/watch?v=jfKfPfyJRdk'), isNull);
+      expect(parseMusicLink('hola'), isNull);
+      expect(parseMusicLink('https://example.com/watch?v=jfKfPfyJRdk'), isNull);
+    });
+
+    test('fuentes por defecto: sin directos e IDs únicos', () {
+      final ids = defaultSources.map((s) => s.id).toSet();
+      expect(ids.length, defaultSources.length);
+      for (final s in defaultSources.where((s) => s.isYoutube)) {
+        expect(s.playlistId, isNotNull, reason: s.name);
+      }
+      expect(defaultSources.where((s) => s.isPodcast).length, greaterThanOrEqualTo(5));
+    });
+  });
+
+  group('Pensamiento del día', () {
+    test('mismo pensamiento todo el día', () {
+      expect(thoughtOfTheDay(DateTime(2026, 12, 5, 8)),
+          thoughtOfTheDay(DateTime(2026, 12, 5, 23, 59)));
+    });
+
+    test('distinto cada día durante un año', () {
+      var prev = thoughtOfTheDay(DateTime(2026, 1, 1));
+      for (var i = 1; i < 366; i++) {
+        final t = thoughtOfTheDay(DateTime(2026, 1, 1).add(Duration(days: i)));
+        expect(t, isNot(prev));
+        prev = t;
+      }
+    });
+
+    test('recorre toda la lista antes de repetir', () {
+      final seen = {
+        for (var i = 0; i < dailyThoughts.length; i++)
+          thoughtOfTheDay(DateTime(2027, 3, 1).add(Duration(days: i))),
+      };
+      expect(seen.length, dailyThoughts.length);
     });
   });
 }
