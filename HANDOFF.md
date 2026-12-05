@@ -69,6 +69,7 @@ Revisar por plataforma:
 | `.github/workflows/deploy-pages.yml` | CI/CD a GitHub Pages |
 
 ## 5. Despliegue
+- Se compila con `--no-tree-shake-icons`: con el recorte de la fuente de iconos, varios iconos salían en blanco en web (v0.2.0).
 - GitHub Pages con origen **GitHub Actions** (Settings → Pages → Source: GitHub Actions).
 - `--base-href` usa el nombre del repo automáticamente; si se renombra el repo, la URL cambia sola.
 - Para relanzar sin cambios: Actions → "Build & deploy web (GitHub Pages)" → *Run workflow*.
