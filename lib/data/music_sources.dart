@@ -15,7 +15,8 @@ extension MusicProviderInfo on MusicProvider {
 
 /// Algo que se puede escuchar: lista, álbum, canción o podcast de un servicio.
 ///
-/// - YouTube / YouTube Music: [videoId] y/o [playlistId] (reproductor con API).
+/// - YouTube / YouTube Music: [videoId] y/o [playlistId] (iframe oficial con
+///   API de mensajes: play/pausa desde la app).
 /// - Resto: [embedUrl] (iframe oficial del servicio). Si es null, el servicio
 ///   no permite insertarlo y solo se ofrece abrirlo con [openUrl].
 class MusicSource {
@@ -44,7 +45,22 @@ class MusicSource {
   final double embedHeight;
 
   bool get isYoutube => provider == MusicProvider.youtube;
-  bool get isEmbeddable => isYoutube || embedUrl != null;
+  bool get isEmbeddable => playerUrl != null;
+
+  /// URL del reproductor insertado. YouTube usa su reproductor oficial con la
+  /// API de mensajes activada (enablejsapi=1) para poder pausarlo desde la app.
+  String? get playerUrl {
+    if (!isYoutube) return embedUrl;
+    const base = 'https://www.youtube.com/embed';
+    const params = 'enablejsapi=1&rel=0&playsinline=1';
+    if (videoId != null && playlistId != null) {
+      return '$base/$videoId?list=$playlistId&$params';
+    }
+    if (playlistId != null) return '$base/videoseries?list=$playlistId&$params';
+    return '$base/$videoId?$params';
+  }
+
+  double get playerHeight => isYoutube ? 260 : embedHeight;
 
   MusicSource renamed(String newName) => MusicSource(
         id: id,

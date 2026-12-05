@@ -6,6 +6,8 @@ import 'dart:ui_web' as ui_web;
 import 'package:flutter/widgets.dart';
 import 'package:web/web.dart' as web;
 
+import '../../services/embed/embed_bridge_web.dart';
+
 class EmbedFrame extends StatefulWidget {
   const EmbedFrame({super.key, required this.url, required this.height});
 
@@ -34,6 +36,7 @@ class _EmbedFrameState extends State<EmbedFrame> {
       ..width = '100%'
       ..height = '100%'
       ..borderRadius = '12px';
+    liveEmbedFrames.add(_frame);
     ui_web.platformViewRegistry.registerViewFactory(
       _viewType,
       (int viewId) => _frame,
@@ -49,6 +52,7 @@ class _EmbedFrameState extends State<EmbedFrame> {
   @override
   void dispose() {
     // Vaciar el iframe corta el audio al instante.
+    liveEmbedFrames.remove(_frame);
     _frame.src = 'about:blank';
     super.dispose();
   }

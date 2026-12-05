@@ -4,7 +4,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:url_launcher/url_launcher.dart';
-import 'package:youtube_player_iframe/youtube_player_iframe.dart';
 
 import '../data/music_sources.dart';
 import '../state/music_controller.dart';
@@ -84,23 +83,16 @@ class LofiPlayerCard extends StatelessWidget {
             ),
           ),
 
-          // YouTube se mantiene siempre montado (oculto si no toca) para no
-          // perder el controlador; los demás servicios usan su iframe.
-          Offstage(
-            offstage: !current.isYoutube,
-            child: YoutubePlayer(controller: music.player, aspectRatio: 16 / 9),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 12),
+            child: current.playerUrl != null
+                ? EmbedFrame(
+                    key: ValueKey('${current.id}#${music.playerGeneration}'),
+                    url: current.playerUrl!,
+                    height: current.playerHeight,
+                  )
+                : _NotEmbeddable(source: current),
           ),
-          if (!current.isYoutube)
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 12),
-              child: current.embedUrl != null
-                  ? EmbedFrame(
-                      key: ValueKey('${current.id}#${music.embedGeneration}'),
-                      url: current.embedUrl!,
-                      height: current.embedHeight,
-                    )
-                  : _NotEmbeddable(source: current),
-            ),
 
           Padding(
             padding: const EdgeInsets.fromLTRB(12, 12, 12, 0),
@@ -146,7 +138,7 @@ class LofiPlayerCard extends StatelessWidget {
             padding: const EdgeInsets.fromLTRB(20, 8, 20, 16),
             child: Text(
               'Se usan los reproductores oficiales de cada servicio. '
-              'YouTube: los anuncios los pone YouTube (sin anuncios con Premium). '
+              'YouTube: play/pausa desde aquí; los anuncios los pone YouTube (sin anuncios con Premium). '
               'Spotify, Apple Music y Amazon Music: canciones completas si tienes '
               'la sesión iniciada en este navegador; si no, avances de 30 s. '
               'Los podcasts se oyen completos. Al acabar cada fase la música se para.',

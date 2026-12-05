@@ -107,6 +107,13 @@ void main() {
       expect(n.isEmbeddable, isFalse);
     });
 
+    test('URL del reproductor de YouTube', () {
+      expect(parseMusicLink('https://www.youtube.com/playlist?list=PLHD44KRu8Ods')!.playerUrl,
+          'https://www.youtube.com/embed/videoseries?list=PLHD44KRu8Ods&enablejsapi=1&rel=0&playsinline=1');
+      expect(parseMusicLink('https://youtu.be/jfKfPfyJRdk')!.playerUrl,
+          startsWith('https://www.youtube.com/embed/jfKfPfyJRdk?enablejsapi=1'));
+    });
+
     test('rechaza basura', () {
       expect(parseMusicLink('hola'), isNull);
       expect(parseMusicLink('https://example.com/watch?v=jfKfPfyJRdk'), isNull);

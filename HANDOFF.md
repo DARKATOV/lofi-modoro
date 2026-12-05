@@ -45,9 +45,9 @@
 flutter create --platforms=android,ios,windows,macos,linux --org com.atolabs .
 ```
 Revisar por plataforma:
-- **Android/iOS:** `youtube_player_iframe` usa WebView (`webview_flutter`). En iOS añadir `io.flutter.embedded_views_preview` si lo pide la versión; probar reproducción en segundo plano (YouTube la limita fuera de Premium).
+- **Android/iOS:** implementar `embed_frame_stub.dart` y `embed_bridge_stub.dart` con `webview_flutter` (iframe + `runJavaScript` para postMessage). Probar reproducción en segundo plano (YouTube la limita fuera de Premium).
 - **iOS (Mac + Xcode):** abrir `ios/Runner.xcworkspace`, elegir equipo de firma en *Signing & Capabilities*, y ejecutar en simulador.
-- **Windows/macOS/Linux:** `youtube_player_iframe` necesita WebView de escritorio; si no está soportado en la versión usada, abrir la lista en el navegador como alternativa o evaluar un paquete de WebView de escritorio (decisión con ADR).
+- **Windows/macOS/Linux:** necesitan WebView de escritorio; mientras tanto funciona el botón "Abrir en …". Elegir paquete de WebView con ADR.
 - Identificador sugerido: `com.atolabs.lofipomodoro`.
 
 ## 4. Mapa del código
@@ -57,7 +57,7 @@ Revisar por plataforma:
 | `lib/screens/home_screen.dart` | Layout responsive (2 columnas ≥ 920 px). Une fin de fase → música en pausa + alarma |
 | `lib/state/pomodoro_controller.dart` | Fases, ciclos, ajustes persistidos, `onPhaseFinished` |
 | `lib/state/tasks_controller.dart` | Checklist y tema actual (JSON en `shared_preferences`) |
-| `lib/state/music_controller.dart` | YouTube (`YoutubePlayerController`) + iframes, filtros, enlaces propios, `pause()` universal |
+| `lib/state/music_controller.dart` | Reproductor insertado por servicio (YouTube con `postMessage`), filtros, enlaces propios, `pause()` universal |
 | `lib/data/music_sources.dart` | Fuentes por defecto (listas/podcasts) + `parseMusicLink()` para todos los servicios |
 | `lib/widgets/embed/` | `EmbedFrame`: iframe en web (`embed_frame_web.dart`) y aviso en nativo (`embed_frame_stub.dart`) |
 | `lib/services/alarm_service.dart` | Reproduce `assets/sounds/alarm.wav` |

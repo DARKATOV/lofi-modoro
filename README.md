@@ -29,7 +29,7 @@ Hecho en **Flutter**: hoy se publica como **app web** y el mismo código está p
 
 ## Stack
 - Flutter (canal stable) · Dart 3
-- `provider` (estado con `ChangeNotifier`), `shared_preferences` (persistencia), `youtube_player_iframe` (YouTube IFrame API), `web` (iframes de Spotify/Apple/Amazon), `url_launcher` (abrir en la app del servicio), `audioplayers` (alarma)
+- `provider` (estado con `ChangeNotifier`), `shared_preferences` (persistencia), `web` (reproductores oficiales insertados: YouTube con API de mensajes, Spotify, Apple, Amazon), `url_launcher` (abrir en la app del servicio), `audioplayers` (alarma)
 - CI/CD: GitHub Actions → GitHub Pages (`.github/workflows/deploy-pages.yml`)
 
 ## Estructura

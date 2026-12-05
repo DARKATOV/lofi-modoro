@@ -5,9 +5,9 @@ import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:youtube_player_iframe/youtube_player_iframe.dart';
 
 import '../data/music_sources.dart';
+import '../services/embed/embed_bridge.dart';
 
 /// Filtros de la lista de fuentes.
 enum MusicFilter { all, youtube, spotify, apple, podcasts, mine }
@@ -23,13 +23,12 @@ extension MusicFilterLabel on MusicFilter {
       };
 }
 
-/// Música de varios servicios.
+/// Música de varios servicios, siempre con su reproductor oficial insertado.
 ///
-/// - YouTube / YouTube Music: reproductor con API (play/pausa reales y
-///   arranque automático al empezar un bloque de foco).
-/// - Spotify, Apple Music, Apple Podcasts y Amazon Music: reproductor oficial
-///   insertado. Se le da al play dentro del propio reproductor; para pararlo
-///   al acabar una fase se recarga el reproductor ([embedGeneration]).
+/// - YouTube / YouTube Music: play y pausa desde la app (API de mensajes del
+///   reproductor) y arranque automático al empezar un bloque de foco.
+/// - Spotify, Apple Music, Apple Podcasts y Amazon Music: se le da al play
+///   dentro del propio reproductor; para pararlo se recarga ([playerGeneration]).
 class MusicController extends ChangeNotifier {
   MusicController(this._prefs) {
     final raw = _prefs?.getString(_kCustom);
@@ -37,8 +36,9 @@ class MusicController extends ChangeNotifier {
       try {
         for (final e in jsonDecode(raw) as List<dynamic>) {
           final m = e as Map<String, dynamic>;
-          final s = parseMusicLink(m['link'] as String, name: m['name'] as String?);
-          if (s != null) _custom.add(_Custom(m['link'] as String, s));
+          final link = m['link'] as String;
+          final s = parseMusicLink(link, name: m['name'] as String?);
+          if (s != null) _custom.add(_Custom(link, s));
         }
       } catch (_) {}
     }
@@ -47,37 +47,28 @@ class MusicController extends ChangeNotifier {
       (s) => s.id == savedId,
       orElse: () => defaultSources.first,
     );
-
-    player = YoutubePlayerController(
-      params: const YoutubePlayerParams(
-        showControls: true,
-        showFullscreenButton: false,
-        strictRelatedVideos: true,
-        enableCaption: false,
-        loop: true,
-      ),
-    );
-    if (_current.isYoutube) _cueYoutube(_current);
   }
 
   static const _kCustom = 'music.custom.v2';
   static const _kSelected = 'music.selectedId';
 
+  static String _ytCommand(String func) =>
+      jsonEncode({'event': 'command', 'func': func, 'args': <Object>[]});
+
   final SharedPreferences? _prefs;
   final List<_Custom> _custom = [];
-  late final YoutubePlayerController player;
   late MusicSource _current;
   MusicFilter _filter = MusicFilter.all;
   bool _youtubePlaying = false;
-  int _embedGeneration = 0;
+  int _playerGeneration = 0;
 
   List<MusicSource> get customSources => _custom.map((c) => c.source).toList();
   List<MusicSource> get sources => [...defaultSources, ...customSources];
   MusicSource get current => _current;
   MusicFilter get filter => _filter;
 
-  /// Cambia para forzar que el reproductor insertado se recargue (= se pare).
-  int get embedGeneration => _embedGeneration;
+  /// Cambia para forzar que el reproductor se recargue (= se pare).
+  int get playerGeneration => _playerGeneration;
 
   /// Solo YouTube permite controlar el play/pausa desde la app.
   bool get canControlPlayback => _current.isYoutube;
@@ -103,16 +94,9 @@ class MusicController extends ChangeNotifier {
   }
 
   void select(MusicSource s) {
-    final wasPlayingYoutube = isPlaying;
-    if (_current.isYoutube && !s.isYoutube) {
-      player.pauseVideo();
-      _youtubePlaying = false;
-    }
     _current = s;
+    _youtubePlaying = false;
     _prefs?.setString(_kSelected, s.id);
-    if (s.isYoutube) {
-      wasPlayingYoutube ? _loadYoutube(s) : _cueYoutube(s);
-    }
     notifyListeners();
   }
 
@@ -141,39 +125,22 @@ class MusicController extends ChangeNotifier {
   Future<void> play() async {
     if (!_current.isYoutube) return;
     _youtubePlaying = true;
+    postToEmbeds(_ytCommand('playVideo'));
     notifyListeners();
-    await player.playVideo();
   }
 
   /// Para la música sea cual sea el servicio.
   Future<void> pause() async {
     if (_current.isYoutube) {
       _youtubePlaying = false;
-      notifyListeners();
-      await player.pauseVideo();
+      postToEmbeds(_ytCommand('pauseVideo'));
     } else {
-      _embedGeneration++;
-      notifyListeners();
+      _playerGeneration++;
     }
+    notifyListeners();
   }
 
   Future<void> toggle() => isPlaying ? pause() : play();
-
-  void _cueYoutube(MusicSource s) {
-    if (s.playlistId != null) {
-      player.cuePlaylist(list: [s.playlistId!], listType: ListType.playlist);
-    } else if (s.videoId != null) {
-      player.cueVideoById(videoId: s.videoId!);
-    }
-  }
-
-  void _loadYoutube(MusicSource s) {
-    if (s.playlistId != null) {
-      player.loadPlaylist(list: [s.playlistId!], listType: ListType.playlist);
-    } else if (s.videoId != null) {
-      player.loadVideoById(videoId: s.videoId!);
-    }
-  }
 
   void _saveCustom() {
     _prefs?.setString(
@@ -182,12 +149,6 @@ class MusicController extends ChangeNotifier {
         for (final c in _custom) {'link': c.link, 'name': c.source.name},
       ]),
     );
-  }
-
-  @override
-  void dispose() {
-    player.close();
-    super.dispose();
   }
 }
 
