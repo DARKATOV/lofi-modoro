@@ -13,6 +13,7 @@
 - [x] Tema actual ("Ahora mismo") + fijar una tarea como tema.
 - [x] Checklist: añadir, marcar, reordenar, borrar, limpiar hechas.
 - [x] Música multi-servicio (v0.2.0): listas de YouTube/YouTube Music, Spotify y Apple Music + podcasts populares; enlaces propios de YouTube Music, Spotify, Apple Music, Apple Podcasts y Amazon Music; filtros por servicio.
+- [x] Pestaña "Todo" paginada (9 fuentes como mucho por página, ajustado para que la tarjeta quede al ras de la columna de la izquierda) e iconos de la lista unificados (sin parecerse al logo de ningún proveedor).
 - [x] Fuentes por defecto sin directos (los directos de YouTube caducaban).
 - [x] Fin de fase → para la música en cualquier servicio (YouTube: pausa; iframes: recarga) + alarma + diálogo.
 - [x] Opción: arrancar música al empezar un bloque de foco.

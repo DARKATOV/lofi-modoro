@@ -32,6 +32,21 @@ class _HomeScreenState extends State<HomeScreen> {
   late final PomodoroController _pomo;
   String _lastTitle = '';
 
+  /// Alto medido de la columna izquierda (termina en la tarjeta de Clima),
+  /// para que la tarjeta de música de la derecha quede al ras.
+  final _leftColumnKey = GlobalKey();
+  double? _leftColumnHeight;
+
+  void _measureLeftColumn() {
+    final box = _leftColumnKey.currentContext?.findRenderObject() as RenderBox?;
+    final height = box?.size.height;
+    if (height == null || !mounted) return;
+    if (_leftColumnHeight != null && (_leftColumnHeight! - height).abs() < 1) {
+      return;
+    }
+    setState(() => _leftColumnHeight = height);
+  }
+
   @override
   void initState() {
     super.initState();
@@ -200,15 +215,21 @@ class _HomeScreenState extends State<HomeScreen> {
             const SizedBox(height: 16),
             const WeatherCard(),
           ];
-          const right = LofiPlayerCard();
+          final right =
+              LofiPlayerCard(targetHeight: wide ? _leftColumnHeight : null);
+
+          WidgetsBinding.instance.addPostFrameCallback((_) => _measureLeftColumn());
 
           final content = wide
               ? Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Expanded(flex: 5, child: Column(children: left)),
+                    Expanded(
+                      flex: 5,
+                      child: Column(key: _leftColumnKey, children: left),
+                    ),
                     const SizedBox(width: 20),
-                    const Expanded(flex: 4, child: right),
+                    Expanded(flex: 4, child: right),
                   ],
                 )
               : Column(children: [...left, const SizedBox(height: 16), right]);
