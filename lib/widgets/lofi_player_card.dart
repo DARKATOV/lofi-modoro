@@ -11,103 +11,161 @@ import 'embed/embed_frame.dart';
 
 /// Widget de música: YouTube / YouTube Music, Spotify, Apple Music,
 /// Amazon Music y podcasts, con los reproductores oficiales de cada servicio.
-class LofiPlayerCard extends StatelessWidget {
-  const LofiPlayerCard({super.key});
+///
+/// [targetHeight], si se da, es el alto (en logical pixels) que debería medir
+/// la tarjeta para quedar al ras de la columna de la izquierda. Se usa solo
+/// para calcular cuántas fuentes caben en la pestaña "Todo" (como mucho
+/// [MusicController.maxPageSize], con paginación para ver el resto).
+class LofiPlayerCard extends StatefulWidget {
+  const LofiPlayerCard({super.key, this.targetHeight});
 
-  IconData _icon(MusicSource s) {
-    if (s.isPodcast) return Icons.podcasts;
-    return switch (s.provider) {
-      MusicProvider.youtube => Icons.smart_display,
-      MusicProvider.spotify => Icons.graphic_eq,
-      MusicProvider.appleMusic => Icons.music_note,
-      MusicProvider.applePodcasts => Icons.podcasts,
-      MusicProvider.amazonMusic => Icons.library_music,
-    };
+  final double? targetHeight;
+
+  @override
+  State<LofiPlayerCard> createState() => _LofiPlayerCardState();
+}
+
+class _LofiPlayerCardState extends State<LofiPlayerCard> {
+  /// Alto aproximado de una fila de la lista (ListTile denso + divisor).
+  static const _itemHeight = 56.0;
+
+  /// Sitio reservado para los controles de página ("‹ Página X de Y ›"),
+  /// se muestren o no: así el cálculo no depende de si al final se muestran.
+  static const _paginationReserve = 40.0;
+
+  final _aboveListKey = GlobalKey();
+  final _belowListKey = GlobalKey();
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) => _recalculatePageSize());
   }
+
+  @override
+  void didUpdateWidget(covariant LofiPlayerCard oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    WidgetsBinding.instance.addPostFrameCallback((_) => _recalculatePageSize());
+  }
+
+  void _recalculatePageSize() {
+    if (!mounted) return;
+    final target = widget.targetHeight;
+    if (target == null) {
+      context.read<MusicController>().setPageSize(MusicController.maxPageSize);
+      return;
+    }
+    final aboveHeight =
+        (_aboveListKey.currentContext?.findRenderObject() as RenderBox?)
+                ?.size
+                .height ??
+            0;
+    final belowHeight =
+        (_belowListKey.currentContext?.findRenderObject() as RenderBox?)
+                ?.size
+                .height ??
+            0;
+    final available =
+        target - aboveHeight - belowHeight - _paginationReserve;
+    final fit = (available / _itemHeight).floor();
+    context.read<MusicController>().setPageSize(fit);
+  }
+
+  IconData _icon(MusicSource s) => s.isPodcast ? Icons.podcasts : Icons.music_note;
 
   @override
   Widget build(BuildContext context) {
     final music = context.watch<MusicController>();
     final current = music.current;
-    final list = music.visibleSources;
+    final list = music.pagedSources;
     final small = Theme.of(context).textTheme.bodySmall;
+    final showPagination = music.filter == MusicFilter.all && music.pageCount > 1;
+
+    WidgetsBinding.instance.addPostFrameCallback((_) => _recalculatePageSize());
 
     return Card(
       clipBehavior: Clip.antiAlias,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(20, 16, 12, 8),
-            child: Row(
-              children: [
-                const Icon(Icons.headphones),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(current.name,
-                          style: Theme.of(context).textTheme.titleMedium,
-                          overflow: TextOverflow.ellipsis),
-                      Text(current.subtitle, style: small),
-                    ],
-                  ),
+          Column(
+            key: _aboveListKey,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(20, 16, 12, 8),
+                child: Row(
+                  children: [
+                    const Icon(Icons.headphones),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(current.name,
+                              style: Theme.of(context).textTheme.titleMedium,
+                              overflow: TextOverflow.ellipsis),
+                          Text(current.subtitle, style: small),
+                        ],
+                      ),
+                    ),
+                    if (music.canControlPlayback)
+                      IconButton.filledTonal(
+                        tooltip: music.isPlaying ? 'Pausar' : 'Reproducir',
+                        onPressed: music.toggle,
+                        icon: Icon(
+                            music.isPlaying ? Icons.pause : Icons.play_arrow),
+                      )
+                    else
+                      IconButton.filledTonal(
+                        tooltip: 'Parar',
+                        onPressed: music.pause,
+                        icon: const Icon(Icons.stop),
+                      ),
+                    IconButton(
+                      tooltip: 'Abrir en ${current.provider.label}',
+                      onPressed: () => launchUrl(
+                        Uri.parse(current.openUrl),
+                        mode: LaunchMode.externalApplication,
+                      ),
+                      icon: const Icon(Icons.open_in_new),
+                    ),
+                    IconButton(
+                      tooltip: 'Añadir enlace',
+                      onPressed: () => _showAddDialog(context),
+                      icon: const Icon(Icons.playlist_add),
+                    ),
+                  ],
                 ),
-                if (music.canControlPlayback)
-                  IconButton.filledTonal(
-                    tooltip: music.isPlaying ? 'Pausar' : 'Reproducir',
-                    onPressed: music.toggle,
-                    icon: Icon(music.isPlaying ? Icons.pause : Icons.play_arrow),
-                  )
-                else
-                  IconButton.filledTonal(
-                    tooltip: 'Parar',
-                    onPressed: music.pause,
-                    icon: const Icon(Icons.stop),
-                  ),
-                IconButton(
-                  tooltip: 'Abrir en ${current.provider.label}',
-                  onPressed: () => launchUrl(
-                    Uri.parse(current.openUrl),
-                    mode: LaunchMode.externalApplication,
-                  ),
-                  icon: const Icon(Icons.open_in_new),
-                ),
-                IconButton(
-                  tooltip: 'Añadir enlace',
-                  onPressed: () => _showAddDialog(context),
-                  icon: const Icon(Icons.playlist_add),
-                ),
-              ],
-            ),
-          ),
+              ),
 
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 12),
-            child: current.playerUrl != null
-                ? EmbedFrame(
-                    key: ValueKey('${current.id}#${music.playerGeneration}'),
-                    url: current.playerUrl!,
-                    height: current.playerHeight,
-                  )
-                : _NotEmbeddable(source: current),
-          ),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 12),
+                child: current.playerUrl != null
+                    ? EmbedFrame(
+                        key: ValueKey('${current.id}#${music.playerGeneration}'),
+                        url: current.playerUrl!,
+                        height: current.playerHeight,
+                      )
+                    : _NotEmbeddable(source: current),
+              ),
 
-          Padding(
-            padding: const EdgeInsets.fromLTRB(12, 12, 12, 0),
-            child: Wrap(
-              spacing: 6,
-              runSpacing: 6,
-              children: [
-                for (final f in MusicFilter.values)
-                  ChoiceChip(
-                    label: Text(f.label),
-                    selected: music.filter == f,
-                    onSelected: (_) => music.setFilter(f),
-                  ),
-              ],
-            ),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(12, 12, 12, 0),
+                child: Wrap(
+                  spacing: 6,
+                  runSpacing: 6,
+                  children: [
+                    for (final f in MusicFilter.values)
+                      ChoiceChip(
+                        label: Text(f.label),
+                        selected: music.filter == f,
+                        onSelected: (_) => music.setFilter(f),
+                      ),
+                  ],
+                ),
+              ),
+            ],
           ),
           if (list.isEmpty)
             Padding(
@@ -134,7 +192,30 @@ class LofiPlayerCard extends StatelessWidget {
                   : null,
               onTap: () => music.select(s),
             ),
+          if (showPagination)
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 4),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  IconButton(
+                    tooltip: 'Página anterior',
+                    onPressed: music.page > 0 ? music.prevPage : null,
+                    icon: const Icon(Icons.chevron_left),
+                  ),
+                  Text('Página ${music.page + 1} de ${music.pageCount}',
+                      style: small),
+                  IconButton(
+                    tooltip: 'Página siguiente',
+                    onPressed:
+                        music.page + 1 < music.pageCount ? music.nextPage : null,
+                    icon: const Icon(Icons.chevron_right),
+                  ),
+                ],
+              ),
+            ),
           Padding(
+            key: _belowListKey,
             padding: const EdgeInsets.fromLTRB(20, 8, 20, 16),
             child: Text(
               'Se usan los reproductores oficiales de cada servicio. '

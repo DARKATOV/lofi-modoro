@@ -62,10 +62,60 @@ class MusicController extends ChangeNotifier {
   bool _youtubePlaying = false;
   int _playerGeneration = 0;
 
+  /// Paginación de la pestaña "Todo": como mezcla las fuentes de todos los
+  /// proveedores, puede ser muy larga. Se muestra como mucho [_pageSize] a la
+  /// vez (máximo [maxPageSize]) para que la tarjeta no quede mucho más alta
+  /// que el resto de tarjetas de la columna izquierda.
+  static const maxPageSize = 9;
+  int _pageSize = maxPageSize;
+  int _page = 0;
+
   List<MusicSource> get customSources => _custom.map((c) => c.source).toList();
   List<MusicSource> get sources => [...defaultSources, ...customSources];
   MusicSource get current => _current;
   MusicFilter get filter => _filter;
+
+  int get pageSize => _pageSize;
+
+  /// Número de páginas de la pestaña "Todo" (1 en el resto de pestañas).
+  int get pageCount {
+    if (_filter != MusicFilter.all) return 1;
+    final total = visibleSources.length;
+    if (total == 0) return 1;
+    return (total / _pageSize).ceil();
+  }
+
+  /// Página actual (0-indexada), ajustada por si cambió el tamaño de página.
+  int get page => _page.clamp(0, pageCount - 1);
+
+  /// Fuentes a mostrar: en "Todo" solo la página actual; en el resto, todas.
+  List<MusicSource> get pagedSources {
+    if (_filter != MusicFilter.all) return visibleSources;
+    final start = page * _pageSize;
+    return visibleSources.skip(start).take(_pageSize).toList();
+  }
+
+  /// La UI mide cuánto sitio tiene disponible y propone un tamaño de página
+  /// (como mucho [maxPageSize]). Si cambia, se vuelve a la primera página.
+  void setPageSize(int size) {
+    final clamped = size.clamp(1, maxPageSize);
+    if (clamped == _pageSize) return;
+    _pageSize = clamped;
+    _page = 0;
+    notifyListeners();
+  }
+
+  void nextPage() {
+    if (page + 1 >= pageCount) return;
+    _page = page + 1;
+    notifyListeners();
+  }
+
+  void prevPage() {
+    if (page <= 0) return;
+    _page = page - 1;
+    notifyListeners();
+  }
 
   /// Cambia para forzar que el reproductor se recargue (= se pare).
   int get playerGeneration => _playerGeneration;
@@ -90,6 +140,7 @@ class MusicController extends ChangeNotifier {
 
   void setFilter(MusicFilter f) {
     _filter = f;
+    _page = 0;
     notifyListeners();
   }
 
@@ -108,6 +159,7 @@ class MusicController extends ChangeNotifier {
     _custom.add(_Custom(link.trim(), s));
     _saveCustom();
     _filter = MusicFilter.mine;
+    _page = 0;
     select(s);
     return true;
   }
