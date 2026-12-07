@@ -1,7 +1,7 @@
 # HANDOFF — Lofi Modoro
 
 **Responsable:** Antonio Leonardo Pérez Pereira (DARKATOV) · ATO LABS
-**Fecha:** 7 dic 2026 · **Versión:** 0.3.0
+**Fecha:** 7 dic 2026 · **Versión:** 0.3.1
 **Web:** https://darkatov.github.io/lofi-modoro/
 **Repo:** https://github.com/DARKATOV/lofi-modoro
 
@@ -27,6 +27,7 @@
 - [x] Issue #6 — Compartir lo que suena: botón "Compartir" en la cabecera del reproductor (WhatsApp, Facebook, Instagram, X, Telegram, copiar enlace), con el enlace oficial de la fuente actual. No guarda ni manda nada propio. La hoja nativa de compartir en móvil queda para cuando haya build nativo (§3).
 - [x] Issue #4 — Reproducción automática: ajuste "Continuar sola al terminar la música" (activado por defecto). YouTube avisa de fin de vídeo/lista y error por la API de mensajes (`lib/services/embed/embed_bridge_web.dart` + `MusicController._onEmbedMessage`); Spotify/Apple/Amazon, sin eventos propios, usan un margen de 30 s. Con una sola fuente, la relanza en bucle.
 - [x] Issue #5 — Cambio automático de proveedor: al fallar o agotarse la fuente actual, `MusicController.handlePlaybackFailure()` prueba el siguiente proveedor de `fallbackOrder` (por defecto YouTube → Spotify → Apple Music), como mucho una vuelta a la cola, y avisa con un snackbar. El orden no tiene aún editor en Ajustes (queda en el backlog).
+- [x] Issue #20 — Solo listas/mezclas largas: `MusicSource.isTrack` marca una fuente como pista/canción/vídeo suelto (vídeo de YouTube sin lista, canción de Spotify, canción de Apple Music), y `MusicController.addCustom()` rechaza añadirlas con un mensaje explicando el motivo. Las fuentes por defecto ya eran todas listas/podcasts, así que no cambian; el filtro afecta a los enlaces que añade cada persona en "Mis enlaces".
 
 **Limitaciones conocidas**
 - Issues #4 y #5 se apoyan en mensajes (`postMessage`) del iframe de YouTube que no se han podido probar en un navegador real durante esta sesión (sin Flutter/Chrome en el entorno de creación): antes de fusionar, probar a mano que al terminar un vídeo o lista se pasa solo a la siguiente fuente, y que un vídeo no disponible (o quitado) hace caer al siguiente proveedor. `flutter analyze` y `flutter test` tampoco se han podido ejecutar aquí: correrlos en local antes de abrir cada PR, como pide `CLAUDE.md`.
@@ -39,6 +40,7 @@
 - Fuera de la web (Android/iOS/escritorio) los iframes muestran un aviso y el botón "Abrir en …" (`lib/widgets/embed/embed_frame_stub.dart`). Para la versión nativa: usar `webview_flutter` en ese stub.
 - En web, si la pestaña está en segundo plano, el navegador puede retrasar unos segundos la alarma; el tiempo no se desfasa.
 - Los navegadores bloquean audio sin interacción previa: la alarma funciona porque el usuario ya pulsó "Empezar".
+- El filtro de "solo listas/mezclas largas" (issue #20) es por tipo de enlace (vídeo suelto, canción suelta…), no por duración real: no se consulta ninguna API (haría falta una clave de la API de datos de YouTube) para comprobar los minutos exactos. Una lista corta o un directo de pocos minutos pasaría el filtro igual; un vídeo suelto muy largo (p. ej. una emisión de 3 horas sin lista) se rechazaría aunque sea más largo que el mínimo.
 
 ## 2. Siguientes pasos (backlog sugerido)
 1. **Prueba manual** en Chrome, Safari y móvil: temporizador, alarma, pausa de música, listas de YouTube Music.
@@ -70,7 +72,7 @@ Revisar por plataforma:
 | `lib/state/pomodoro_controller.dart` | Fases, ciclos, ajustes persistidos, `onPhaseFinished` |
 | `lib/state/tasks_controller.dart` | Checklist y tema actual (JSON en `shared_preferences`) |
 | `lib/state/music_controller.dart` | Reproductor insertado por servicio (YouTube con `postMessage`), filtros, enlaces propios, `pause()` universal, `advanceToNext()`/`handlePlaybackFailure()` (issues #4 y #5) |
-| `lib/data/music_sources.dart` | Fuentes por defecto (listas/podcasts) + `parseMusicLink()` para todos los servicios |
+| `lib/data/music_sources.dart` | Fuentes por defecto (listas/podcasts) + `parseMusicLink()` para todos los servicios + `MusicSource.isTrack` (issue #20) |
 | `lib/widgets/embed/` | `EmbedFrame`: iframe en web (`embed_frame_web.dart`) y aviso en nativo (`embed_frame_stub.dart`) |
 | `lib/services/embed/embed_bridge_web.dart` | Manda mensajes a los iframes y escucha los suyos (`listenToEmbeds`): fin de vídeo/lista y error de YouTube |
 | `lib/widgets/share_button.dart` | Botón + menú "Compartir" reutilizable (issue #6), usa `lib/services/share_links.dart` |
