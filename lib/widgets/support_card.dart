@@ -13,7 +13,7 @@ import '../services/share_links.dart';
 class SupportCard extends StatelessWidget {
   const SupportCard({super.key});
 
-  static const shareText = 'Descubre Lofi Pomodoro: un Pomodoro con música lofi 🎧';
+  static const shareText = 'Descubre Lofi Modoro: un Pomodoro con música lofi 🎧';
 
   void _snack(BuildContext context, String msg) {
     ScaffoldMessenger.of(context)
@@ -62,7 +62,7 @@ class SupportCard extends StatelessWidget {
                   Icon(Icons.favorite_border, color: scheme.primary),
                   const SizedBox(width: 12),
                   Expanded(
-                    child: Text('¿Te gusta Lofi Pomodoro?',
+                    child: Text('¿Te gusta Lofi Modoro?',
                         style: text.titleSmall),
                   ),
                 ],

@@ -1,6 +1,6 @@
 {
-  "name": "Lofi Pomodoro",
-  "short_name": "Pomodoro",
+  "name": "Lofi Modoro",
+  "short_name": "Modoro",
   "start_url": ".",
   "display": "standalone",
   "background_color": "#120E1C",

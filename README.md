@@ -1,9 +1,9 @@
-# 🍅 Lofi Pomodoro
+# 🍅 Lofi Modoro
 
 Temporizador Pomodoro sencillo con checklist, "tema de ahora" y música lofi integrada.
 Hecho en **Flutter**: hoy se publica como **app web** y el mismo código está preparado para Android, iOS, Windows, macOS y Linux.
 
-**▶ Pruébala:** https://darkatov.github.io/lofi-pomodoro/
+**▶ Pruébala:** https://darkatov.github.io/lofi-modoro/
 
 ---
 
@@ -53,8 +53,8 @@ web/                             # index.html, manifest, iconos (PWA)
 Necesitas el [SDK de Flutter](https://docs.flutter.dev/get-started/install) (stable).
 
 ```bash
-git clone https://github.com/DARKATOV/lofi-pomodoro.git
-cd lofi-pomodoro
+git clone https://github.com/DARKATOV/lofi-modoro.git
+cd lofi-modoro
 git config core.hooksPath .githooks   # activa la regla de autoría (ver CLAUDE.md)
 flutter pub get
 flutter run -d chrome                 # app web en local

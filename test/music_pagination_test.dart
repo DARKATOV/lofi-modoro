@@ -2,7 +2,7 @@
 // Todos los derechos reservados.
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:lofi_pomodoro/state/music_controller.dart';
+import 'package:lofi_modoro/state/music_controller.dart';
 
 void main() {
   group('MusicController · paginación de "Todo"', () {

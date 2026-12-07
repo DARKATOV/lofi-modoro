@@ -1,4 +1,4 @@
-# CLAUDE.md — Reglas del repositorio `lofi-pomodoro`
+# CLAUDE.md — Reglas del repositorio `lofi-modoro`
 
 Fuente de verdad para cualquier sesión de trabajo (humana o con IA) en este repo. Léelo antes de tocar nada.
 
@@ -47,5 +47,5 @@ flutter pub get
 flutter run -d chrome
 flutter analyze
 flutter test
-flutter build web --release --no-tree-shake-icons --base-href "/lofi-pomodoro/"
+flutter build web --release --no-tree-shake-icons --base-href "/lofi-modoro/"
 ```

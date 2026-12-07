@@ -1,9 +1,9 @@
-# HANDOFF — Lofi Pomodoro
+# HANDOFF — Lofi Modoro
 
 **Responsable:** Antonio Leonardo Pérez Pereira (DARKATOV) · ATO LABS
-**Fecha:** 5 dic 2026 · **Versión:** 0.2.0
-**Web:** https://darkatov.github.io/lofi-pomodoro/
-**Repo:** https://github.com/DARKATOV/lofi-pomodoro
+**Fecha:** 7 dic 2026 · **Versión:** 0.2.0
+**Web:** https://darkatov.github.io/lofi-modoro/
+**Repo:** https://github.com/DARKATOV/lofi-modoro
 
 > Lee primero `CLAUDE.md` (reglas de autoría, derechos y flujo).
 
@@ -22,6 +22,7 @@
 - [x] Persistencia local (navegador) de tareas, tema, ajustes y enlaces (el fondo NO se guarda, a propósito).
 - [x] CI/CD: análisis + tests + build web + despliegue a GitHub Pages en cada push a `main`.
 - [x] Licencia: todos los derechos reservados. Hook anti-coautoría.
+- [x] Renombrada a **Lofi Modoro** (7 dic 2026): repo, package, textos de la app y logo actualizados. Logo nuevo: el mismo tomate-disco con un tocadiscos vintage (plato, brazo y cabezal) alrededor.
 
 **Limitaciones conocidas**
 - El código se escribió y desplegó vía CI (sin Flutter local en la sesión de creación): primera prueba manual completa pendiente.
@@ -51,7 +52,7 @@ Revisar por plataforma:
 - **Android/iOS:** implementar `embed_frame_stub.dart` y `embed_bridge_stub.dart` con `webview_flutter` (iframe + `runJavaScript` para postMessage). Probar reproducción en segundo plano (YouTube la limita fuera de Premium).
 - **iOS (Mac + Xcode):** abrir `ios/Runner.xcworkspace`, elegir equipo de firma en *Signing & Capabilities*, y ejecutar en simulador.
 - **Windows/macOS/Linux:** necesitan WebView de escritorio; mientras tanto funciona el botón "Abrir en …". Elegir paquete de WebView con ADR.
-- Identificador sugerido: `com.atolabs.lofipomodoro`.
+- Identificador sugerido: `com.atolabs.lofimodoro`.
 
 ## 4. Mapa del código
 | Archivo | Qué hace |

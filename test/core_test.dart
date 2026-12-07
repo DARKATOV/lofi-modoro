@@ -2,9 +2,9 @@
 // Todos los derechos reservados.
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:lofi_pomodoro/data/daily_thoughts.dart';
-import 'package:lofi_pomodoro/data/music_sources.dart';
-import 'package:lofi_pomodoro/state/pomodoro_controller.dart';
+import 'package:lofi_modoro/data/daily_thoughts.dart';
+import 'package:lofi_modoro/data/music_sources.dart';
+import 'package:lofi_modoro/state/pomodoro_controller.dart';
 
 void main() {
   group('PomodoroController', () {

@@ -30,13 +30,13 @@ Future<void> main() async {
         ),
         Provider(create: (_) => AlarmService(), dispose: (_, a) => a.dispose()),
       ],
-      child: const LofiPomodoroApp(),
+      child: const LofiModoroApp(),
     ),
   );
 }
 
-class LofiPomodoroApp extends StatelessWidget {
-  const LofiPomodoroApp({super.key});
+class LofiModoroApp extends StatelessWidget {
+  const LofiModoroApp({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -46,7 +46,7 @@ class LofiPomodoroApp extends StatelessWidget {
       surface: const Color(0xFF1A1426),
     );
     return MaterialApp(
-      title: 'Lofi Pomodoro',
+      title: 'Lofi Modoro',
       debugShowCheckedModeBanner: false,
       theme: ThemeData(
         colorScheme: scheme,
