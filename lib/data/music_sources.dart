@@ -89,23 +89,41 @@ class MusicSource {
 }
 
 // ---------------------------------------------------------------------------
-// Fuentes por defecto. Todas son LISTAS o PODCASTS (no directos ni pistas
-// sueltas), así que los enlaces no caducan cuando un canal reinicia una
-// emisión y, al reproducirse de forma continua, cortan menos con publicidad
-// a mitad de un pomodoro de 25 minutos. No se añaden vídeos, canciones ni
-// episodios sueltos: solo listas, álbumes, mezclas largas o programas de
-// podcast completos (ver [MusicSource.isTrack] y [MusicController.addCustom],
-// que aplican el mismo criterio a los enlaces que añade cada persona).
-// IDs comprobados el 5 dic 2026.
+// Fuentes por defecto. Todas son MEZCLAS LARGAS DE UN SOLO VÍDEO, LISTAS o
+// PODCASTS (no directos ni pistas cortas sueltas), así que los enlaces no
+// caducan cuando un canal reinicia una emisión y, al reproducirse de forma
+// continua, cortan menos con publicidad a mitad de un pomodoro de 25
+// minutos. No se añaden vídeos, canciones ni episodios sueltos: solo
+// mezclas largas, listas, álbumes o programas de podcast completos (ver
+// [MusicSource.isTrack] y [MusicController.addCustom], que aplican un
+// criterio equivalente a los enlaces que añade cada persona).
+//
+// Para YouTube se usan mezclas de un solo vídeo (no listas de muchas
+// canciones cortas): dentro de una lista, YouTube sigue pasando de una
+// canción a otra cada pocos minutos, y cada cambio de canción es una
+// oportunidad de anuncio aunque la lista en sí sea muy larga. Un único
+// vídeo de varias horas no tiene ese problema. Duraciones comprobadas a
+// mano el 7 dic 2026 (sin API: se vio la duración real en la página de
+// YouTube, canal oficial @LofiGirl).
 // ---------------------------------------------------------------------------
 
-MusicSource _yt(String listId, String name, String subtitle) => MusicSource(
-      id: 'youtube:$listId',
+/// Mezcla de un solo vídeo largo de YouTube (no una lista). [durationCheck]
+/// es solo documentación de cuándo y cómo se comprobó que dura más de 25
+/// min; no se usa en tiempo de ejecución.
+MusicSource _ytMix(
+  String videoId,
+  String name,
+  String subtitle, {
+  required String durationCheck,
+}) =>
+    MusicSource(
+      id: 'youtube:$videoId',
       name: name,
       subtitle: subtitle,
       provider: MusicProvider.youtube,
-      playlistId: listId,
-      openUrl: 'https://music.youtube.com/playlist?list=$listId',
+      videoId: videoId,
+      isTrack: true,
+      openUrl: 'https://music.youtube.com/watch?v=$videoId',
     );
 
 MusicSource _spotify(String type, String spId, String name, String subtitle) =>
@@ -131,14 +149,22 @@ MusicSource _apple(String path, String name, String subtitle) => MusicSource(
     );
 
 final defaultSources = <MusicSource>[
-  // YouTube / YouTube Music — listas oficiales de Lofi Girl
-  _yt('PLHD44KRu8Ods', 'lofi hip hop 📚', 'Lofi Girl · beats to relax/study to'),
-  _yt('PLHrcPWoDSB4c', 'relaxing jazz 🌹', 'Lofi Girl · cozy music to study/chill'),
-  _yt('PLBXAKheXvsAM', 'relaxing piano 🎹', 'Lofi Girl · calm music to focus'),
-  _yt('PLdR0w8DYSbYg', 'acoustic guitar 🎸', 'Lofi Girl · chill music for work'),
-  _yt('PLD4WCKZfeUfs', 'lofi rain 🌧️', 'Lofi Girl · lluvia y beats'),
-  _yt('PLY1Ew7TDxB6U', 'synthwave 🌌', 'Lofi Girl · beats to chill/game to'),
-  _yt('PLIG1ythfJbPc', 'sleep ambient 💤', 'Lofi Girl · relaxing music to sleep'),
+  // YouTube — mezclas largas de un solo vídeo del canal oficial @LofiGirl
+  // (antes eran listas de canciones cortas; ver comentario de arriba).
+  _ytMix('8b3fqIBrNW0', 'lofi hip hop 📚', 'Lofi Girl · beats to relax/study to',
+      durationCheck: '4h 05min, 7 dic 2026'),
+  _ytMix('CBSlu_VMS9U', 'relaxing jazz 🌹', 'Lofi Girl · cozy music to study/chill',
+      durationCheck: '3h 01min, 7 dic 2026'),
+  _ytMix('3G3vzexbf64', 'relaxing piano 🎹', 'Lofi Girl · calm music to focus',
+      durationCheck: '3h 00min, 7 dic 2026'),
+  _ytMix('8Wpy_DOeaP8', 'acoustic guitar 🎸', 'Lofi Girl · chill music for work',
+      durationCheck: '1h 02min, 7 dic 2026'),
+  _ytMix('nx32Ue0AAA0', 'lofi rain 🌧️', 'Lofi Girl · lluvia y beats',
+      durationCheck: '8h 00min, 7 dic 2026'),
+  _ytMix('R_K7UqHplyA', 'synthwave 🌌', 'Lofi Girl · beats to chill/game to',
+      durationCheck: '1h 00min, 7 dic 2026'),
+  _ytMix('UJs6__K7gSY', 'sleep ambient 💤', 'Lofi Girl · relaxing music to sleep',
+      durationCheck: '8h 00min, 7 dic 2026'),
 
   // Spotify — música
   _spotify('playlist', '0vvXsWCC9xrXsKd4FyS8kM', 'Lofi Girl',
