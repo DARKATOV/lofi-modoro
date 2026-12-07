@@ -3,3 +3,6 @@
 
 /// Sin iframes fuera de la web: no hace nada.
 void postToEmbeds(String message) {}
+
+/// Sin iframes fuera de la web: no hay mensajes que escuchar.
+void listenToEmbeds(void Function(Object? data) handler) {}

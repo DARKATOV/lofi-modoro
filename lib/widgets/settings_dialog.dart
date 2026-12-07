@@ -4,15 +4,18 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../state/music_controller.dart';
 import '../state/pomodoro_controller.dart';
 
 Future<void> showSettingsDialog(BuildContext context) {
   final pomo = context.read<PomodoroController>();
+  final music = context.read<MusicController>();
   var focus = pomo.focusMinutes;
   var shortB = pomo.shortBreakMinutes;
   var longB = pomo.longBreakMinutes;
   var every = pomo.sessionsBeforeLongBreak;
   var autoMusic = pomo.autoPlayMusic;
+  var autoContinue = music.autoContinue;
 
   Widget slider(String label, int value, int min, int max, ValueChanged<int> on) =>
       Column(
@@ -53,6 +56,16 @@ Future<void> showSettingsDialog(BuildContext context) {
                 value: autoMusic,
                 onChanged: (v) => setState(() => autoMusic = v),
               ),
+              SwitchListTile(
+                contentPadding: EdgeInsets.zero,
+                title: const Text('Continuar sola al terminar la música'),
+                subtitle: const Text(
+                  'Al acabar una pista o lista (o fallar), pasa a la '
+                  'siguiente sin pulsar nada.',
+                ),
+                value: autoContinue,
+                onChanged: (v) => setState(() => autoContinue = v),
+              ),
             ],
           ),
         ),
@@ -70,6 +83,7 @@ Future<void> showSettingsDialog(BuildContext context) {
                 every: every,
                 autoMusic: autoMusic,
               );
+              music.setAutoContinue(autoContinue);
               Navigator.pop(ctx);
             },
             child: const Text('Guardar'),

@@ -1,6 +1,7 @@
 // Copyright (c) 2026 Antonio Leonardo Pérez Pereira (DARKATOV) — ATO LABS.
 // Todos los derechos reservados.
 
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
@@ -47,13 +48,40 @@ class MusicController extends ChangeNotifier {
       (s) => s.id == savedId,
       orElse: () => defaultSources.first,
     );
+    autoContinue = _prefs?.getBool(_kAutoContinue) ?? true;
+    fallbackOrder = _decodeProviderOrder(_prefs?.getString(_kFallbackOrder)) ??
+        const [
+          MusicProvider.youtube,
+          MusicProvider.spotify,
+          MusicProvider.appleMusic,
+        ];
+    listenToEmbeds(_onEmbedMessage);
+    if (_current.isYoutube) _subscribeIfYoutube();
   }
 
   static const _kCustom = 'music.custom.v2';
   static const _kSelected = 'music.selectedId';
+  static const _kAutoContinue = 'music.autoContinue';
+  static const _kFallbackOrder = 'music.fallbackOrder';
 
-  static String _ytCommand(String func) =>
-      jsonEncode({'event': 'command', 'func': func, 'args': <Object>[]});
+  static String _ytCommand(String func, {List<Object> args = const []}) =>
+      jsonEncode({'event': 'command', 'func': func, 'args': args});
+
+  /// Mensaje de suscripción del reproductor de YouTube (API de mensajes):
+  /// hace falta mandarlo para que empiece a avisar de sus cambios de estado.
+  static String _ytListening() =>
+      jsonEncode({'event': 'listening', 'id': 'widget', 'channel': 'widget'});
+
+  static List<MusicProvider>? _decodeProviderOrder(String? raw) {
+    if (raw == null || raw.isEmpty) return null;
+    final order = <MusicProvider>[];
+    for (final name in raw.split(',')) {
+      try {
+        order.add(MusicProvider.values.byName(name));
+      } catch (_) {}
+    }
+    return order.isEmpty ? null : order;
+  }
 
   final SharedPreferences? _prefs;
   final List<_Custom> _custom = [];
@@ -61,6 +89,42 @@ class MusicController extends ChangeNotifier {
   MusicFilter _filter = MusicFilter.all;
   bool _youtubePlaying = false;
   int _playerGeneration = 0;
+  Timer? _previewTimer;
+
+  /// Si está activo, al terminar una fuente (o agotarse su vista previa) se
+  /// pasa sola a la siguiente, sin tocar nada (issue #4).
+  late bool autoContinue;
+
+  /// Orden de proveedores de reserva cuando la fuente actual falla o da
+  /// error: se prueba el siguiente de la lista (issue #5).
+  late List<MusicProvider> fallbackOrder;
+
+  /// Último aviso de cambio automático de fuente (fallo o fin de la cola),
+  /// para que la UI lo muestre una vez y lo descarte.
+  String? lastNotice;
+
+  void dismissNotice() {
+    if (lastNotice == null) return;
+    lastNotice = null;
+    notifyListeners();
+  }
+
+  void setAutoContinue(bool value) {
+    if (autoContinue == value) return;
+    autoContinue = value;
+    _prefs?.setBool(_kAutoContinue, value);
+    _previewTimer?.cancel();
+    notifyListeners();
+  }
+
+  void setFallbackOrder(List<MusicProvider> order) {
+    fallbackOrder = List.unmodifiable(order);
+    _prefs?.setString(
+      _kFallbackOrder,
+      fallbackOrder.map((p) => p.name).join(','),
+    );
+    notifyListeners();
+  }
 
   /// Paginación de la pestaña "Todo": como mezcla las fuentes de todos los
   /// proveedores, puede ser muy larga. Se muestra como mucho [_pageSize] a la
@@ -148,7 +212,117 @@ class MusicController extends ChangeNotifier {
     _current = s;
     _youtubePlaying = false;
     _prefs?.setString(_kSelected, s.id);
+    _previewTimer?.cancel();
     notifyListeners();
+    if (s.isYoutube) {
+      _subscribeIfYoutube();
+    } else {
+      _armPreviewTimerIfNeeded();
+    }
+  }
+
+  /// Pasa a la siguiente fuente de la lista completa (issue #4). Con una
+  /// sola fuente, la relanza (bucle) en vez de quedarse parada.
+  void advanceToNext() {
+    final list = sources;
+    if (list.isEmpty) return;
+    if (list.length == 1) {
+      _loopCurrent();
+      return;
+    }
+    final i = list.indexWhere((s) => s.id == _current.id);
+    final nextIndex = i < 0 ? 0 : (i + 1) % list.length;
+    select(list[nextIndex]);
+  }
+
+  /// La fuente actual ha fallado o se ha agotado su vista previa: prueba el
+  /// siguiente proveedor de [fallbackOrder] (issue #5). Como mucho da una
+  /// vuelta completa a la cola antes de rendirse, para no entrar en bucle.
+  void handlePlaybackFailure() {
+    final order = fallbackOrder;
+    if (order.isEmpty) {
+      lastNotice = 'No se pudo seguir reproduciendo.';
+      notifyListeners();
+      return;
+    }
+    final startIndex = order.indexOf(_current.provider);
+    final base = startIndex < 0 ? 0 : startIndex;
+    for (var step = 1; step <= order.length; step++) {
+      final provider = order[(base + step) % order.length];
+      final candidate = sources.firstWhere(
+        (s) => s.provider == provider && s.id != _current.id,
+        orElse: () => _current,
+      );
+      if (candidate.id != _current.id) {
+        lastNotice = 'Esa fuente ha fallado: paso a ${provider.label}.';
+        select(candidate);
+        return;
+      }
+    }
+    lastNotice = 'No se pudo seguir reproduciendo: todas las fuentes han fallado.';
+    notifyListeners();
+  }
+
+  void _loopCurrent() {
+    _playerGeneration++;
+    notifyListeners();
+    if (_current.isYoutube) {
+      _subscribeIfYoutube();
+      Future.delayed(const Duration(milliseconds: 800), play);
+    } else {
+      _armPreviewTimerIfNeeded();
+    }
+  }
+
+  /// Manda la suscripción a eventos de estado/error de YouTube. Se repite
+  /// tras un pequeño margen porque no hay forma de saber si el iframe ya
+  /// terminó de cargar (ver HANDOFF.md: pendiente de probar a mano).
+  void _subscribeIfYoutube() {
+    Future.delayed(const Duration(milliseconds: 700), () {
+      postToEmbeds(_ytListening());
+      postToEmbeds(_ytCommand('addEventListener', args: const ['onStateChange']));
+      postToEmbeds(_ytCommand('addEventListener', args: const ['onError']));
+    });
+  }
+
+  /// Spotify, Apple Music y Amazon Music no avisan cuando se acaba la vista
+  /// previa de 30 s (sin sesión iniciada en el navegador): se asume ese
+  /// tiempo como margen prudente, solo si [autoContinue] está activo. Si hay
+  /// sesión iniciada y suena la canción completa, este aviso no hace nada
+  /// porque para entonces ya se habrá elegido otra fuente de forma normal.
+  void _armPreviewTimerIfNeeded() {
+    if (!autoContinue || _current.isYoutube || _current.isPodcast) return;
+    _previewTimer = Timer(const Duration(seconds: 30), () {
+      handlePlaybackFailure();
+    });
+  }
+
+  /// Mensaje recibido del reproductor insertado de YouTube (API de mensajes).
+  void _onEmbedMessage(Object? data) {
+    if (!_current.isYoutube || data is! Map) return;
+    final event = data['event'];
+    if (event == 'onError') {
+      handlePlaybackFailure();
+      return;
+    }
+    int? state;
+    final info = data['info'];
+    if (event == 'onStateChange' && info is int) {
+      state = info;
+    } else if (event == 'infoDelivery' &&
+        info is Map &&
+        info['playerState'] is int) {
+      state = info['playerState'] as int;
+    }
+    if (state == 0) {
+      // Vídeo o lista terminada.
+      _youtubePlaying = false;
+      if (autoContinue) {
+        advanceToNext();
+      } else {
+        notifyListeners();
+      }
+    }
   }
 
   /// Añade un enlace de cualquier servicio soportado. False si no es válido.
@@ -183,6 +357,7 @@ class MusicController extends ChangeNotifier {
 
   /// Para la música sea cual sea el servicio.
   Future<void> pause() async {
+    _previewTimer?.cancel();
     if (_current.isYoutube) {
       _youtubePlaying = false;
       postToEmbeds(_ytCommand('pauseVideo'));
@@ -201,6 +376,12 @@ class MusicController extends ChangeNotifier {
         for (final c in _custom) {'link': c.link, 'name': c.source.name},
       ]),
     );
+  }
+
+  @override
+  void dispose() {
+    _previewTimer?.cancel();
+    super.dispose();
   }
 }
 
