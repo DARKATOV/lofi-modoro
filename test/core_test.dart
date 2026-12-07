@@ -123,8 +123,14 @@ void main() {
     test('fuentes por defecto: sin directos e IDs únicos', () {
       final ids = defaultSources.map((s) => s.id).toSet();
       expect(ids.length, defaultSources.length);
+      // Las de YouTube son mezclas de un solo vídeo largo (videoId), no
+      // listas de muchas canciones cortas (playlistId): dentro de una
+      // lista, YouTube sigue cambiando de canción cada pocos minutos, así
+      // que una lista no evita los cortes con publicidad igual que un
+      // único vídeo largo.
       for (final s in defaultSources.where((s) => s.isYoutube)) {
-        expect(s.playlistId, isNotNull, reason: s.name);
+        expect(s.videoId, isNotNull, reason: s.name);
+        expect(s.playlistId, isNull, reason: s.name);
       }
       expect(defaultSources.where((s) => s.isPodcast).length, greaterThanOrEqualTo(5));
     });
