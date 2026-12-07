@@ -1,11 +1,71 @@
 // Copyright (c) 2026 Antonio Leonardo Pérez Pereira (DARKATOV) — ATO LABS.
 // Todos los derechos reservados.
 
+import 'dart:convert';
+
 import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
 import 'package:lofi_modoro/data/music_sources.dart';
+import 'package:lofi_modoro/services/youtube_duration_service.dart';
 import 'package:lofi_modoro/state/music_controller.dart';
 
+/// Cliente falso que responde como la API de datos de YouTube
+/// (`videos.list`, `part=contentDetails`) con la duración ISO 8601 dada.
+http.Client _fakeYoutubeApi(String durationIso, {int statusCode = 200}) {
+  return MockClient((request) async {
+    final body = jsonEncode({
+      'items': [
+        {
+          'contentDetails': {'duration': durationIso},
+        },
+      ],
+    });
+    return http.Response(body, statusCode);
+  });
+}
+
 void main() {
+  group('parseIso8601Duration', () {
+    test('horas, minutos y segundos', () {
+      expect(parseIso8601Duration('PT1H2M10S'), const Duration(hours: 1, minutes: 2, seconds: 10));
+    });
+    test('solo minutos', () {
+      expect(parseIso8601Duration('PT45M'), const Duration(minutes: 45));
+    });
+    test('solo segundos', () {
+      expect(parseIso8601Duration('PT38S'), const Duration(seconds: 38));
+    });
+    test('formato no reconocido da null', () {
+      expect(parseIso8601Duration('no-es-iso-8601'), isNull);
+    });
+  });
+
+  group('YoutubeDurationService', () {
+    test('sin clave de API no consulta nada (isConfigured es false)', () async {
+      final s = YoutubeDurationService(apiKey: '');
+      expect(s.isConfigured, isFalse);
+      expect(await s.fetchDuration('jfKfPfyJRdk'), isNull);
+    });
+
+    test('con clave, interpreta la duración de la respuesta', () async {
+      final s = YoutubeDurationService(
+        apiKey: 'clave-de-prueba',
+        client: _fakeYoutubeApi('PT1H30M'),
+      );
+      expect(s.isConfigured, isTrue);
+      expect(await s.fetchDuration('abc'), const Duration(hours: 1, minutes: 30));
+    });
+
+    test('si la API falla, devuelve null (no se puede verificar)', () async {
+      final s = YoutubeDurationService(
+        apiKey: 'clave-de-prueba',
+        client: _fakeYoutubeApi('PT10M', statusCode: 403),
+      );
+      expect(await s.fetchDuration('abc'), isNull);
+    });
+  });
+
   group('MusicSource.isTrack (issue #20)', () {
     test('un vídeo suelto de YouTube es pista corta', () {
       final s = parseMusicLink('https://youtu.be/jfKfPfyJRdk')!;
@@ -56,37 +116,72 @@ void main() {
     });
   });
 
-  group('MusicController.addCustom solo acepta listas/mezclas largas (issue #20)', () {
-    test('rechaza un vídeo suelto de YouTube con un mensaje claro', () {
-      final m = MusicController(null);
+  group('MusicController.addCustom solo acepta listas/mezclas largas o '
+      'vídeos de más de 25 min (issue #20)', () {
+    test('sin clave de API, rechaza un vídeo suelto de YouTube sin poder '
+        'comprobar su duración', () async {
+      final m = MusicController(
+        null,
+        youtubeDuration: YoutubeDurationService(apiKey: ''),
+      );
       addTearDown(m.dispose);
       final before = m.sources.length;
-      final err = m.addCustom('https://youtu.be/jfKfPfyJRdk');
+      final err = await m.addCustom('https://youtu.be/jfKfPfyJRdk');
       expect(err, isNotNull);
-      expect(err, contains('canción o vídeo suelto'));
+      expect(err, contains('No se ha podido comprobar'));
       expect(m.sources.length, before);
     });
 
-    test('rechaza una canción suelta de Spotify', () {
+    test('con clave de API, rechaza un vídeo suelto de menos de 25 min con '
+        'la duración real en el mensaje', () async {
+      final m = MusicController(
+        null,
+        youtubeDuration: YoutubeDurationService(
+          apiKey: 'clave-de-prueba',
+          client: _fakeYoutubeApi('PT12M30S'),
+        ),
+      );
+      addTearDown(m.dispose);
+      final err = await m.addCustom('https://youtu.be/jfKfPfyJRdk');
+      expect(err, isNotNull);
+      expect(err, contains('12min'));
+      expect(err, contains('menos de 25'));
+    });
+
+    test('con clave de API, acepta un vídeo suelto de más de 25 min real', () async {
+      final m = MusicController(
+        null,
+        youtubeDuration: YoutubeDurationService(
+          apiKey: 'clave-de-prueba',
+          client: _fakeYoutubeApi('PT1H10M'),
+        ),
+      );
+      addTearDown(m.dispose);
+      final err = await m.addCustom('https://youtu.be/jfKfPfyJRdk');
+      expect(err, isNull);
+      expect(m.current.id, 'youtube:jfKfPfyJRdk');
+    });
+
+    test('rechaza una canción suelta de Spotify (sin API de duración)', () async {
       final m = MusicController(null);
       addTearDown(m.dispose);
-      final err = m.addCustom('spotify:track:4u7EnebtmKWzUH433cf5Qv');
+      final err = await m.addCustom('spotify:track:4u7EnebtmKWzUH433cf5Qv');
       expect(err, isNotNull);
     });
 
-    test('acepta una lista de YouTube', () {
+    test('acepta una lista de YouTube', () async {
       final m = MusicController(null);
       addTearDown(m.dispose);
       final err =
-          m.addCustom('https://www.youtube.com/playlist?list=PLHD44KRu8Ods');
+          await m.addCustom('https://www.youtube.com/playlist?list=PLHD44KRu8Ods');
       expect(err, isNull);
       expect(m.current.id, 'youtube:PLHD44KRu8Ods');
     });
 
-    test('enlace no reconocido da el mensaje genérico', () {
+    test('enlace no reconocido da el mensaje genérico', () async {
       final m = MusicController(null);
       addTearDown(m.dispose);
-      final err = m.addCustom('esto no es un enlace');
+      final err = await m.addCustom('esto no es un enlace');
       expect(err, 'No reconozco ese enlace');
     });
   });

@@ -48,6 +48,11 @@ class MusicSource {
   /// true si es una pista, canción o vídeo suelto (no una lista, álbum,
   /// mezcla o episodio). Estas suelen durar pocos minutos, así que cortan más
   /// a menudo con publicidad a mitad de un pomodoro de 25 minutos.
+  ///
+  /// Para un vídeo suelto de YouTube, [MusicController.addCustom] comprueba
+  /// la duración real con la API de datos de YouTube y lo acepta si dura más
+  /// de 25 minutos (ver [YoutubeDurationService]); para el resto de
+  /// servicios este indicador sigue siendo el único criterio.
   final bool isTrack;
 
   bool get isYoutube => provider == MusicProvider.youtube;
