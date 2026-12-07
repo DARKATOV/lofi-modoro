@@ -1,7 +1,7 @@
 # HANDOFF — Lofi Modoro
 
 **Responsable:** Antonio Leonardo Pérez Pereira (DARKATOV) · ATO LABS
-**Fecha:** 7 dic 2026 · **Versión:** 0.2.0
+**Fecha:** 7 dic 2026 · **Versión:** 0.3.0
 **Web:** https://darkatov.github.io/lofi-modoro/
 **Repo:** https://github.com/DARKATOV/lofi-modoro
 
@@ -23,8 +23,14 @@
 - [x] CI/CD: análisis + tests + build web + despliegue a GitHub Pages en cada push a `main`.
 - [x] Licencia: todos los derechos reservados. Hook anti-coautoría.
 - [x] Renombrada a **Lofi Modoro** (7 dic 2026): repo, package, textos de la app y logo actualizados. Logo nuevo: el mismo tomate-disco con un tocadiscos vintage (plato, brazo y cabezal) alrededor.
+- [x] Layout: el pensamiento del día pasa a la columna izquierda (debajo del clima) y el recuadro de apoyo a la derecha (debajo del reproductor); se sigue ajustando el alto del reproductor para que ambas columnas terminen al ras, ahora descontando también el alto del recuadro de apoyo.
+- [x] Issue #6 — Compartir lo que suena: botón "Compartir" en la cabecera del reproductor (WhatsApp, Facebook, Instagram, X, Telegram, copiar enlace), con el enlace oficial de la fuente actual. No guarda ni manda nada propio. La hoja nativa de compartir en móvil queda para cuando haya build nativo (§3).
+- [x] Issue #4 — Reproducción automática: ajuste "Continuar sola al terminar la música" (activado por defecto). YouTube avisa de fin de vídeo/lista y error por la API de mensajes (`lib/services/embed/embed_bridge_web.dart` + `MusicController._onEmbedMessage`); Spotify/Apple/Amazon, sin eventos propios, usan un margen de 30 s. Con una sola fuente, la relanza en bucle.
+- [x] Issue #5 — Cambio automático de proveedor: al fallar o agotarse la fuente actual, `MusicController.handlePlaybackFailure()` prueba el siguiente proveedor de `fallbackOrder` (por defecto YouTube → Spotify → Apple Music), como mucho una vuelta a la cola, y avisa con un snackbar. El orden no tiene aún editor en Ajustes (queda en el backlog).
 
 **Limitaciones conocidas**
+- Issues #4 y #5 se apoyan en mensajes (`postMessage`) del iframe de YouTube que no se han podido probar en un navegador real durante esta sesión (sin Flutter/Chrome en el entorno de creación): antes de fusionar, probar a mano que al terminar un vídeo o lista se pasa solo a la siguiente fuente, y que un vídeo no disponible (o quitado) hace caer al siguiente proveedor. `flutter analyze` y `flutter test` tampoco se han podido ejecutar aquí: correrlos en local antes de abrir cada PR, como pide `CLAUDE.md`.
+- El margen de 30 s para Spotify/Apple/Amazon es una suposición (vista previa sin sesión iniciada): con sesión iniciada en el navegador, podría cambiar de fuente antes de que termine la canción completa. Si molesta, desactivar "Continuar sola" en Ajustes.
 - El código se escribió y desplegó vía CI (sin Flutter local en la sesión de creación): primera prueba manual completa pendiente.
 - No hay `pubspec.lock` en el repo: generarlo con `flutter pub get` en local y commitearlo para fijar versiones.
 - Los anuncios del reproductor dependen de YouTube (sin anuncios solo con YouTube Premium iniciado en el navegador).
@@ -43,6 +49,8 @@
 6. Elegir sonido de alarma y volumen; alarma en bucle hasta pulsar "Cerrar".
 7. Atajos de teclado (espacio = empezar/pausar).
 8. Multiplataforma (ver §3).
+9. Editor del orden de proveedores de reserva (`fallbackOrder`) en Ajustes (issue #5; de momento solo tiene el orden por defecto).
+10. Hoja nativa de compartir en móvil (Web Share API / `share_plus`) para el botón de compartir canción (issue #6), cuando haya build nativo.
 
 ## 3. Pasar a multiplataforma
 ```bash
@@ -61,9 +69,11 @@ Revisar por plataforma:
 | `lib/screens/home_screen.dart` | Layout responsive (2 columnas ≥ 920 px). Une fin de fase → música en pausa + alarma |
 | `lib/state/pomodoro_controller.dart` | Fases, ciclos, ajustes persistidos, `onPhaseFinished` |
 | `lib/state/tasks_controller.dart` | Checklist y tema actual (JSON en `shared_preferences`) |
-| `lib/state/music_controller.dart` | Reproductor insertado por servicio (YouTube con `postMessage`), filtros, enlaces propios, `pause()` universal |
+| `lib/state/music_controller.dart` | Reproductor insertado por servicio (YouTube con `postMessage`), filtros, enlaces propios, `pause()` universal, `advanceToNext()`/`handlePlaybackFailure()` (issues #4 y #5) |
 | `lib/data/music_sources.dart` | Fuentes por defecto (listas/podcasts) + `parseMusicLink()` para todos los servicios |
 | `lib/widgets/embed/` | `EmbedFrame`: iframe en web (`embed_frame_web.dart`) y aviso en nativo (`embed_frame_stub.dart`) |
+| `lib/services/embed/embed_bridge_web.dart` | Manda mensajes a los iframes y escucha los suyos (`listenToEmbeds`): fin de vídeo/lista y error de YouTube |
+| `lib/widgets/share_button.dart` | Botón + menú "Compartir" reutilizable (issue #6), usa `lib/services/share_links.dart` |
 | `lib/state/appearance_controller.dart` | Fondo (color/imagen), solo en memoria |
 | `lib/services/image_picker/` | Selector de imagen: web (`blob:`) y stub nativo (pendiente `image_picker`) |
 | `lib/data/daily_thoughts.dart` | Frases y `thoughtOfTheDay()` |

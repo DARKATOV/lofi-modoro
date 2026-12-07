@@ -1,7 +1,7 @@
 name: lofi_modoro
 description: "Lofi Modoro — temporizador Pomodoro con checklist, tema actual y música lofi. © ATO LABS / DARKATOV. Todos los derechos reservados."
 publish_to: 'none'
-version: 0.2.0+2
+version: 0.3.0+1
 
 environment:
   sdk: '>=3.4.0 <4.0.0'
