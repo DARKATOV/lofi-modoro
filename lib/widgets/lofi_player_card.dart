@@ -8,6 +8,7 @@ import 'package:url_launcher/url_launcher.dart';
 import '../data/music_sources.dart';
 import '../state/music_controller.dart';
 import 'embed/embed_frame.dart';
+import 'share_button.dart';
 
 /// Widget de música: YouTube / YouTube Music, Spotify, Apple Music,
 /// Amazon Music y podcasts, con los reproductores oficiales de cada servicio.
@@ -73,6 +74,17 @@ class _LofiPlayerCardState extends State<LofiPlayerCard> {
 
   IconData _icon(MusicSource s) => s.isPodcast ? Icons.podcasts : Icons.music_note;
 
+  /// Avisa (una vez) si el cambio automático de fuente dejó un mensaje
+  /// (fuente fallida → siguiente proveedor, o cola agotada; issue #5).
+  void _showNoticeIfAny(MusicController music) {
+    final notice = music.lastNotice;
+    if (notice == null || !mounted) return;
+    music.dismissNotice();
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text(notice)));
+  }
+
   @override
   Widget build(BuildContext context) {
     final music = context.watch<MusicController>();
@@ -82,6 +94,7 @@ class _LofiPlayerCardState extends State<LofiPlayerCard> {
     final showPagination = music.filter == MusicFilter.all && music.pageCount > 1;
 
     WidgetsBinding.instance.addPostFrameCallback((_) => _recalculatePageSize());
+    WidgetsBinding.instance.addPostFrameCallback((_) => _showNoticeIfAny(music));
 
     return Card(
       clipBehavior: Clip.antiAlias,
@@ -129,6 +142,11 @@ class _LofiPlayerCardState extends State<LofiPlayerCard> {
                         mode: LaunchMode.externalApplication,
                       ),
                       icon: const Icon(Icons.open_in_new),
+                    ),
+                    ShareButton(
+                      url: current.openUrl,
+                      text: 'Escuchando ${current.name} 🎧',
+                      tooltip: 'Compartir lo que suena',
                     ),
                     IconButton(
                       tooltip: 'Añadir enlace',
