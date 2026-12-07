@@ -8,8 +8,9 @@
 class AppLinks {
   AppLinks._();
 
-  /// Página para invitar a un café (p. ej. Ko-fi, Buy Me a Coffee).
-  static final String? coffeeUrl = null;
+  /// Página para invitar a un café (donativo por PayPal).
+  static final String? coffeeUrl =
+      'https://www.paypal.com/donate/?hosted_button_id=NMURKMWLGTWWL';
 
   /// Dónde dejar comentarios (formulario, issues de GitHub, etc.).
   static final String? feedbackUrl = null;
