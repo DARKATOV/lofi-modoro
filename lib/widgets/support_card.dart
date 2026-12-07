@@ -13,7 +13,7 @@ import '../services/share_links.dart';
 class SupportCard extends StatelessWidget {
   const SupportCard({super.key});
 
-  static const shareText = 'Descubre Lofi Pomodoro: un Pomodoro con música lofi 🎧';
+  static const shareText = 'Descubre Lofi Modoro: un Pomodoro con música lofi 🎧';
 
   void _snack(BuildContext context, String msg) {
     ScaffoldMessenger.of(context)
@@ -45,6 +45,40 @@ class SupportCard extends StatelessWidget {
     }
   }
 
+  /// Dos filas parejas de 3 botones (en vez de un `Wrap` que, según el
+  /// ancho, puede dejar la última fila con un único botón suelto).
+  Widget _shareGrid(BuildContext context) {
+    const perRow = 3;
+    final targets = ShareTarget.values;
+    final rows = <Widget>[];
+    for (var i = 0; i < targets.length; i += perRow) {
+      final chunk = targets.skip(i).take(perRow).toList();
+      if (i > 0) rows.add(const SizedBox(height: 8));
+      rows.add(
+        Row(
+          children: [
+            for (final t in chunk) ...[
+              if (t != chunk.first) const SizedBox(width: 8),
+              Expanded(child: _shareButton(context, t)),
+            ],
+          ],
+        ),
+      );
+    }
+    return Column(children: rows);
+  }
+
+  Widget _shareButton(BuildContext context, ShareTarget t) {
+    return ActionChip(
+      avatar: Icon(
+        t == ShareTarget.copy ? Icons.link : Icons.share_outlined,
+        size: 18,
+      ),
+      label: Text(t.label, overflow: TextOverflow.ellipsis),
+      onPressed: () => _share(context, t),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
@@ -62,7 +96,7 @@ class SupportCard extends StatelessWidget {
                   Icon(Icons.favorite_border, color: scheme.primary),
                   const SizedBox(width: 12),
                   Expanded(
-                    child: Text('¿Te gusta Lofi Pomodoro?',
+                    child: Text('¿Te gusta Lofi Modoro?',
                         style: text.titleSmall),
                   ),
                 ],
@@ -87,21 +121,7 @@ class SupportCard extends StatelessWidget {
               const SizedBox(height: 14),
               Text('Compartir la app', style: text.labelMedium),
               const SizedBox(height: 8),
-              Wrap(
-                spacing: 8,
-                runSpacing: 8,
-                children: [
-                  for (final t in ShareTarget.values)
-                    ActionChip(
-                      avatar: Icon(
-                        t == ShareTarget.copy ? Icons.link : Icons.share_outlined,
-                        size: 18,
-                      ),
-                      label: Text(t.label),
-                      onPressed: () => _share(context, t),
-                    ),
-                ],
-              ),
+              _shareGrid(context),
             ],
           ),
         ),

@@ -2,7 +2,7 @@
 // Todos los derechos reservados.
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:lofi_pomodoro/services/weather_service.dart';
+import 'package:lofi_modoro/services/weather_service.dart';
 
 void main() {
   final json = {

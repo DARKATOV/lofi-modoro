@@ -19,7 +19,7 @@ class AppTitle extends StatelessWidget {
           width: 38,
           height: 38,
           filterQuality: FilterQuality.medium,
-          semanticLabel: 'Logotipo de Lofi Pomodoro',
+          semanticLabel: 'Logotipo de Lofi Modoro',
         ),
         const SizedBox(width: 10),
         Text.rich(
@@ -36,7 +36,7 @@ class AppTitle extends StatelessWidget {
                 ),
               ),
               TextSpan(
-                text: ' pomodoro',
+                text: ' modoro',
                 style: TextStyle(
                   fontFamily: 'Poppins',
                   fontWeight: FontWeight.w300,

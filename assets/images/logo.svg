@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
   <defs>
-    <radialGradient id="tomato" cx="38%" cy="32%" r="80%">
+    <radialGradient id="tomato" cx="38%" cy="30%" r="80%">
       <stop offset="0" stop-color="#FF8A73"/>
       <stop offset="0.55" stop-color="#E85448"/>
       <stop offset="1" stop-color="#A92E2A"/>
@@ -9,37 +9,85 @@
       <stop offset="0" stop-color="#7BD389"/>
       <stop offset="1" stop-color="#3C9B50"/>
     </linearGradient>
+    <radialGradient id="plate" cx="40%" cy="32%" r="75%">
+      <stop offset="0" stop-color="#6E5744"/>
+      <stop offset="0.6" stop-color="#453526"/>
+      <stop offset="1" stop-color="#241A12"/>
+    </radialGradient>
+    <linearGradient id="brass" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#F0D18C"/>
+      <stop offset="0.5" stop-color="#D1A054"/>
+      <stop offset="1" stop-color="#8C6B32"/>
+    </linearGradient>
     <mask id="hole">
       <rect width="512" height="512" fill="white"/>
-      <circle cx="256" cy="288" r="13" fill="black"/>
+      <circle cx="256" cy="272" r="11" fill="black"/>
     </mask>
   </defs>
+
+  <!-- tocadiscos: plato metálico vintage alrededor del disco -->
+  <circle cx="256" cy="272" r="226" fill="url(#plate)"/>
+  <circle cx="256" cy="272" r="226" fill="none" stroke="#120E0A" stroke-opacity="0.35" stroke-width="3"/>
+  <circle cx="256" cy="272" r="214" fill="none" stroke="url(#brass)" stroke-width="5"/>
+  <!-- marcas de velocidad, estilo vintage -->
+  <g stroke="url(#brass)" stroke-opacity="0.55" stroke-width="3" stroke-linecap="round">
+    <line x1="256" y1="58" x2="256" y2="72"/>
+    <line x1="403" y1="119" x2="393" y2="129"/>
+    <line x1="464" y1="266" x2="450" y2="266"/>
+    <line x1="403" y1="425" x2="393" y2="415"/>
+    <line x1="109" y1="425" x2="119" y2="415"/>
+    <line x1="48" y1="266" x2="62" y2="266"/>
+    <line x1="109" y1="119" x2="119" y2="129"/>
+  </g>
+  <!-- botón de encendido vintage -->
+  <circle cx="256" cy="447" r="15" fill="url(#brass)" stroke="#5C4420" stroke-width="3"/>
+  <circle cx="256" cy="447" r="5" fill="#E8572B"/>
+
   <g mask="url(#hole)">
     <!-- tomate / disco -->
-    <ellipse cx="256" cy="288" rx="206" ry="186" fill="url(#tomato)"/>
+    <ellipse cx="256" cy="272" rx="172" ry="155" fill="url(#tomato)"/>
     <!-- surcos del vinilo -->
-    <g fill="none" stroke="#5A1414" stroke-opacity="0.28" stroke-width="3">
-      <ellipse cx="256" cy="288" rx="186" ry="168"/>
-      <ellipse cx="256" cy="288" rx="164" ry="148"/>
-      <ellipse cx="256" cy="288" rx="142" ry="128"/>
-      <ellipse cx="256" cy="288" rx="120" ry="108"/>
-      <ellipse cx="256" cy="288" rx="98" ry="88"/>
+    <g fill="none" stroke="#5A1414" stroke-opacity="0.28" stroke-width="2.6">
+      <ellipse cx="256" cy="272" rx="155" ry="140"/>
+      <ellipse cx="256" cy="272" rx="137" ry="123"/>
+      <ellipse cx="256" cy="272" rx="119" ry="107"/>
+      <ellipse cx="256" cy="272" rx="100" ry="90"/>
+      <ellipse cx="256" cy="272" rx="82" ry="73"/>
     </g>
     <!-- brillo -->
-    <path d="M256 288 L420 150 A206 186 0 0 1 462 262 Z" fill="#fff" fill-opacity="0.13"/>
-    <path d="M256 288 L92 426 A206 186 0 0 1 50 314 Z" fill="#fff" fill-opacity="0.08"/>
+    <path d="M256 272 L397 147 A172 155 0 0 1 434 251 Z" fill="#fff" fill-opacity="0.13"/>
+    <path d="M256 272 L108 397 A172 155 0 0 1 70 296 Z" fill="#fff" fill-opacity="0.08"/>
     <!-- etiqueta central -->
-    <ellipse cx="256" cy="288" rx="68" ry="62" fill="#FFE9C7"/>
-    <ellipse cx="256" cy="288" rx="68" ry="62" fill="none" stroke="#E0B98A" stroke-width="4"/>
+    <ellipse cx="256" cy="272" rx="57" ry="52" fill="#FFE9C7"/>
+    <ellipse cx="256" cy="272" rx="57" ry="52" fill="none" stroke="#E0B98A" stroke-width="3.5"/>
   </g>
+
   <!-- cáliz del tomate -->
-  <g fill="url(#leaf)" stroke="#2F7A40" stroke-width="3" stroke-linejoin="round">
-    <ellipse transform="translate(256 112) rotate(-18) translate(-58 0)" rx="64" ry="17"/>
-    <ellipse transform="translate(256 112) rotate(198) translate(-58 0)" rx="64" ry="17"/>
-    <ellipse transform="translate(256 112) rotate(38) translate(-46 0)" rx="52" ry="15"/>
-    <ellipse transform="translate(256 112) rotate(142) translate(-46 0)" rx="52" ry="15"/>
-    <ellipse transform="translate(256 112) rotate(90) translate(-36 0)" rx="40" ry="14"/>
+  <g fill="url(#leaf)" stroke="#2F7A40" stroke-width="2.6" stroke-linejoin="round">
+    <ellipse transform="translate(256 123) rotate(-18) translate(-49 0)" rx="54" ry="14"/>
+    <ellipse transform="translate(256 123) rotate(198) translate(-49 0)" rx="54" ry="14"/>
+    <ellipse transform="translate(256 123) rotate(38) translate(-39 0)" rx="44" ry="13"/>
+    <ellipse transform="translate(256 123) rotate(142) translate(-39 0)" rx="44" ry="13"/>
+    <ellipse transform="translate(256 123) rotate(90) translate(-30 0)" rx="34" ry="12"/>
   </g>
-  <path d="M256 112 C256 90 262 74 272 60" fill="none" stroke="#4C8B3E" stroke-width="14" stroke-linecap="round"/>
-  <circle cx="256" cy="112" r="11" fill="#2F7A40"/>
+  <path d="M256 123 C256 104 261 90 270 78" fill="none" stroke="#4C8B3E" stroke-width="12" stroke-linecap="round"/>
+  <circle cx="256" cy="123" r="9" fill="#2F7A40"/>
+
+  <!-- brazo del tocadiscos -->
+  <g>
+    <!-- contrapeso -->
+    <line x1="420" y1="104" x2="452" y2="88" stroke="url(#brass)" stroke-width="7" stroke-linecap="round"/>
+    <circle cx="455" cy="86" r="11" fill="#2B2019" stroke="url(#brass)" stroke-width="3"/>
+    <!-- brazo curvo hasta el borde del disco -->
+    <path d="M420 104 C 400 118, 400 150, 372 172 C 356 184, 344 190, 334 196"
+          fill="none" stroke="url(#brass)" stroke-width="8" stroke-linecap="round"/>
+    <!-- cabezal -->
+    <g transform="translate(334 196) rotate(34)">
+      <rect x="-6" y="-19" width="12" height="34" rx="4" fill="#2B2019" stroke="#5C4420" stroke-width="2"/>
+      <circle cx="0" cy="17" r="3.2" fill="#F0D18C"/>
+    </g>
+    <!-- pivote -->
+    <circle cx="420" cy="104" r="16" fill="url(#brass)" stroke="#5C4420" stroke-width="3"/>
+    <circle cx="420" cy="104" r="5" fill="#2B2019"/>
+  </g>
 </svg>

@@ -2,7 +2,7 @@
 // Todos los derechos reservados.
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:lofi_pomodoro/services/share_links.dart';
+import 'package:lofi_modoro/services/share_links.dart';
 
 void main() {
   const url = 'https://example.com/app';

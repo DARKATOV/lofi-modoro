@@ -66,7 +66,7 @@ class _HomeScreenState extends State<HomeScreen> {
   void _updateTabTitle() {
     final title = _pomo.isRunning
         ? '${formatDuration(_pomo.remaining)} · ${_pomo.phase.label}'
-        : 'Lofi Pomodoro';
+        : 'Lofi Modoro';
     if (title == _lastTitle) return;
     _lastTitle = title;
     SystemChrome.setApplicationSwitcherDescription(

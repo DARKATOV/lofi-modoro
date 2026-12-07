@@ -1,5 +1,5 @@
-name: lofi_pomodoro
-description: "Lofi Pomodoro — temporizador Pomodoro con checklist, tema actual y música lofi. © ATO LABS / DARKATOV. Todos los derechos reservados."
+name: lofi_modoro
+description: "Lofi Modoro — temporizador Pomodoro con checklist, tema actual y música lofi. © ATO LABS / DARKATOV. Todos los derechos reservados."
 publish_to: 'none'
 version: 0.2.0+2
 
