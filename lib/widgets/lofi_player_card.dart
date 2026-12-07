@@ -254,6 +254,7 @@ class _LofiPlayerCardState extends State<LofiPlayerCard> {
     final name = TextEditingController();
     final music = context.read<MusicController>();
     String? error;
+    bool checking = false;
 
     await showDialog<void>(
       context: context,
@@ -287,8 +288,10 @@ class _LofiPlayerCardState extends State<LofiPlayerCard> {
                 Text(
                   'Vale: YouTube / YouTube Music, Spotify (listas, álbumes, '
                   'podcasts), Apple Music, Apple Podcasts y Amazon Music. '
-                  'Amazon Music solo se reproduce aquí con el enlace de '
-                  'Compartir → Insertar; con un enlace normal se abre en su app.',
+                  'Un vídeo suelto de YouTube también vale si dura más de 25 '
+                  'minutos (se comprueba la duración real). Amazon Music '
+                  'solo se reproduce aquí con el enlace de Compartir → '
+                  'Insertar; con un enlace normal se abre en su app.',
                   style: Theme.of(ctx).textTheme.bodySmall,
                 ),
               ],
@@ -296,22 +299,32 @@ class _LofiPlayerCardState extends State<LofiPlayerCard> {
           ),
           actions: [
             TextButton(
-              onPressed: () => Navigator.pop(ctx),
+              onPressed: checking ? null : () => Navigator.pop(ctx),
               child: const Text('Cancelar'),
             ),
             FilledButton(
-              onPressed: () {
-                final err = music.addCustom(
-                  link.text,
-                  name: name.text.trim().isEmpty ? null : name.text.trim(),
-                );
-                if (err == null) {
-                  Navigator.pop(ctx);
-                } else {
-                  setState(() => error = err);
-                }
-              },
-              child: const Text('Añadir'),
+              onPressed: checking
+                  ? null
+                  : () async {
+                      setState(() {
+                        checking = true;
+                        error = null;
+                      });
+                      final err = await music.addCustom(
+                        link.text,
+                        name: name.text.trim().isEmpty ? null : name.text.trim(),
+                      );
+                      if (!ctx.mounted) return;
+                      if (err == null) {
+                        Navigator.pop(ctx);
+                      } else {
+                        setState(() {
+                          checking = false;
+                          error = err;
+                        });
+                      }
+                    },
+              child: Text(checking ? 'Comprobando…' : 'Añadir'),
             ),
           ],
         ),

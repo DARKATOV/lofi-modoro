@@ -9,6 +9,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../data/music_sources.dart';
 import '../services/embed/embed_bridge.dart';
+import '../services/youtube_duration_service.dart';
 
 /// Filtros de la lista de fuentes.
 enum MusicFilter { all, youtube, spotify, apple, podcasts, mine }
@@ -31,7 +32,8 @@ extension MusicFilterLabel on MusicFilter {
 /// - Spotify, Apple Music, Apple Podcasts y Amazon Music: se le da al play
 ///   dentro del propio reproductor; para pararlo se recarga ([playerGeneration]).
 class MusicController extends ChangeNotifier {
-  MusicController(this._prefs) {
+  MusicController(this._prefs, {YoutubeDurationService? youtubeDuration})
+      : _youtubeDuration = youtubeDuration ?? YoutubeDurationService() {
     final raw = _prefs?.getString(_kCustom);
     if (raw != null) {
       try {
@@ -84,6 +86,7 @@ class MusicController extends ChangeNotifier {
   }
 
   final SharedPreferences? _prefs;
+  final YoutubeDurationService _youtubeDuration;
   final List<_Custom> _custom = [];
   late MusicSource _current;
   MusicFilter _filter = MusicFilter.all;
@@ -328,16 +331,41 @@ class MusicController extends ChangeNotifier {
   /// Añade un enlace de cualquier servicio soportado.
   ///
   /// Devuelve null si se añadió bien, o un mensaje de error si el enlace no
-  /// se reconoce o es una pista/canción/vídeo suelto (solo se aceptan
-  /// listas, álbumes, mezclas largas o episodios de podcast completos, para
-  /// que la música no se corte con publicidad a mitad de un pomodoro).
-  String? addCustom(String link, {String? name}) {
+  /// se reconoce o es una pista/canción/vídeo suelto demasiado corta (solo
+  /// se aceptan listas, álbumes, mezclas largas, episodios de podcast
+  /// completos, o vídeos sueltos de YouTube de más de 25 minutos reales,
+  /// para que la música no se corte con publicidad a mitad de un pomodoro).
+  ///
+  /// Para un vídeo suelto de YouTube, comprueba la duración real con la
+  /// API de datos de YouTube (ver [YoutubeDurationService]); si no hay
+  /// clave de API configurada o la consulta falla, se rechaza igual que
+  /// antes, de forma conservadora. Para una canción suelta de Spotify o
+  /// Apple Music no hay forma sencilla de comprobar la duración real sin
+  /// credenciales más complejas (OAuth / token firmado), así que de momento
+  /// se siguen rechazando sin excepción.
+  Future<String?> addCustom(String link, {String? name}) async {
     final s = parseMusicLink(link, name: name);
     if (s == null) return 'No reconozco ese enlace';
     if (s.isTrack) {
-      return 'Pega una lista, álbum, mezcla larga o episodio de podcast, '
-          'no una canción o vídeo suelto: duran poco y cortan más con '
-          'publicidad.';
+      if (s.isYoutube && s.videoId != null) {
+        final duration = await _youtubeDuration.fetchDuration(s.videoId!);
+        if (duration == null) {
+          return 'No se ha podido comprobar la duración de ese vídeo de '
+              'YouTube, así que no se añade: pega una lista, álbum, mezcla '
+              'larga o episodio de podcast, o un vídeo suelto de más de 25 '
+              'minutos.';
+        }
+        if (duration < minYoutubeTrackDuration) {
+          return 'Ese vídeo dura ${_formatDuration(duration)}, menos de 25 '
+              'minutos: pega una lista, álbum, mezcla larga o episodio de '
+              'podcast, o un vídeo suelto más largo.';
+        }
+        // Vídeo suelto pero de más de 25 minutos reales: se acepta.
+      } else {
+        return 'Pega una lista, álbum, mezcla larga o episodio de podcast, '
+            'no una canción o vídeo suelto: duran poco y cortan más con '
+            'publicidad.';
+      }
     }
     _custom.removeWhere((c) => c.source.id == s.id);
     _custom.add(_Custom(link.trim(), s));
@@ -346,6 +374,13 @@ class MusicController extends ChangeNotifier {
     _page = 0;
     select(s);
     return null;
+  }
+
+  static String _formatDuration(Duration d) {
+    final h = d.inHours;
+    final m = d.inMinutes.remainder(60);
+    if (h > 0) return '${h}h ${m}min';
+    return '${m}min';
   }
 
   void removeCustom(MusicSource s) {
