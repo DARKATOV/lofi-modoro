@@ -325,17 +325,27 @@ class MusicController extends ChangeNotifier {
     }
   }
 
-  /// Añade un enlace de cualquier servicio soportado. False si no es válido.
-  bool addCustom(String link, {String? name}) {
+  /// Añade un enlace de cualquier servicio soportado.
+  ///
+  /// Devuelve null si se añadió bien, o un mensaje de error si el enlace no
+  /// se reconoce o es una pista/canción/vídeo suelto (solo se aceptan
+  /// listas, álbumes, mezclas largas o episodios de podcast completos, para
+  /// que la música no se corte con publicidad a mitad de un pomodoro).
+  String? addCustom(String link, {String? name}) {
     final s = parseMusicLink(link, name: name);
-    if (s == null) return false;
+    if (s == null) return 'No reconozco ese enlace';
+    if (s.isTrack) {
+      return 'Pega una lista, álbum, mezcla larga o episodio de podcast, '
+          'no una canción o vídeo suelto: duran poco y cortan más con '
+          'publicidad.';
+    }
     _custom.removeWhere((c) => c.source.id == s.id);
     _custom.add(_Custom(link.trim(), s));
     _saveCustom();
     _filter = MusicFilter.mine;
     _page = 0;
     select(s);
-    return true;
+    return null;
   }
 
   void removeCustom(MusicSource s) {

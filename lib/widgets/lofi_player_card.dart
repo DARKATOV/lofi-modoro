@@ -301,14 +301,14 @@ class _LofiPlayerCardState extends State<LofiPlayerCard> {
             ),
             FilledButton(
               onPressed: () {
-                final ok = music.addCustom(
+                final err = music.addCustom(
                   link.text,
                   name: name.text.trim().isEmpty ? null : name.text.trim(),
                 );
-                if (ok) {
+                if (err == null) {
                   Navigator.pop(ctx);
                 } else {
-                  setState(() => error = 'No reconozco ese enlace');
+                  setState(() => error = err);
                 }
               },
               child: const Text('Añadir'),

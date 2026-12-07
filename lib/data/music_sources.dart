@@ -27,6 +27,7 @@ class MusicSource {
     required this.openUrl,
     this.subtitle = '',
     this.isPodcast = false,
+    this.isTrack = false,
     this.videoId,
     this.playlistId,
     this.embedUrl,
@@ -43,6 +44,11 @@ class MusicSource {
   final String? playlistId;
   final String? embedUrl;
   final double embedHeight;
+
+  /// true si es una pista, canción o vídeo suelto (no una lista, álbum,
+  /// mezcla o episodio). Estas suelen durar pocos minutos, así que cortan más
+  /// a menudo con publicidad a mitad de un pomodoro de 25 minutos.
+  final bool isTrack;
 
   bool get isYoutube => provider == MusicProvider.youtube;
   bool get isEmbeddable => playerUrl != null;
@@ -69,6 +75,7 @@ class MusicSource {
         provider: provider,
         openUrl: openUrl,
         isPodcast: isPodcast,
+        isTrack: isTrack,
         videoId: videoId,
         playlistId: playlistId,
         embedUrl: embedUrl,
@@ -77,8 +84,13 @@ class MusicSource {
 }
 
 // ---------------------------------------------------------------------------
-// Fuentes por defecto. Todas son LISTAS o PODCASTS (no directos), así que los
-// enlaces no caducan cuando un canal reinicia una emisión.
+// Fuentes por defecto. Todas son LISTAS o PODCASTS (no directos ni pistas
+// sueltas), así que los enlaces no caducan cuando un canal reinicia una
+// emisión y, al reproducirse de forma continua, cortan menos con publicidad
+// a mitad de un pomodoro de 25 minutos. No se añaden vídeos, canciones ni
+// episodios sueltos: solo listas, álbumes, mezclas largas o programas de
+// podcast completos (ver [MusicSource.isTrack] y [MusicController.addCustom],
+// que aplican el mismo criterio a los enlaces que añade cada persona).
 // IDs comprobados el 5 dic 2026.
 // ---------------------------------------------------------------------------
 
@@ -98,6 +110,7 @@ MusicSource _spotify(String type, String spId, String name, String subtitle) =>
       subtitle: subtitle,
       provider: MusicProvider.spotify,
       isPodcast: type == 'show' || type == 'episode',
+      isTrack: type == 'track',
       openUrl: 'https://open.spotify.com/$type/$spId',
       embedUrl: 'https://open.spotify.com/embed/$type/$spId?theme=0',
     );
@@ -223,6 +236,7 @@ MusicSource? parseMusicLink(String input, {String? name}) {
       name: name ?? 'Mi Apple Music',
       subtitle: 'Apple Music',
       provider: MusicProvider.appleMusic,
+      isTrack: segs.contains('song'),
       openUrl: 'https://music.apple.com/$path$q',
       embedUrl: 'https://embed.music.apple.com/$path$q',
       embedHeight: segs.contains('song') ? 175 : 450,
@@ -253,6 +267,7 @@ MusicSource? parseMusicLink(String input, {String? name}) {
       subtitle: isEmbed ? 'Amazon Music' : 'Amazon Music · se abre en la app',
       provider: MusicProvider.amazonMusic,
       isPodcast: segs.contains('podcasts'),
+      isTrack: segs.contains('tracks'),
       openUrl: uri.toString(),
       embedUrl: isEmbed ? uri.toString() : null,
     );
@@ -270,6 +285,7 @@ MusicSource _youtube({String? video, String? list, String? name}) {
     name: name ?? (list != null ? 'Mi lista de YouTube' : 'Mi vídeo de YouTube'),
     subtitle: 'YouTube Music',
     provider: MusicProvider.youtube,
+    isTrack: list == null,
     videoId: video,
     playlistId: list,
     openUrl: openUrl,
