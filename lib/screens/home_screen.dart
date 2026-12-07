@@ -32,10 +32,17 @@ class _HomeScreenState extends State<HomeScreen> {
   late final PomodoroController _pomo;
   String _lastTitle = '';
 
-  /// Alto medido de la columna izquierda (termina en la tarjeta de Clima),
-  /// para que la tarjeta de música de la derecha quede al ras.
+  /// Alto medido de la columna izquierda (termina en el pensamiento del día),
+  /// para que la columna derecha (música + apoyo) quede al ras.
   final _leftColumnKey = GlobalKey();
   double? _leftColumnHeight;
+
+  /// Alto medido de la tarjeta de apoyo, para descontarlo del alto que le
+  /// toca a la tarjeta de música dentro de la misma columna derecha.
+  final _supportCardKey = GlobalKey();
+  double? _supportCardHeight;
+
+  static const _rightColumnSpacing = 16.0;
 
   void _measureLeftColumn() {
     final box = _leftColumnKey.currentContext?.findRenderObject() as RenderBox?;
@@ -45,6 +52,18 @@ class _HomeScreenState extends State<HomeScreen> {
       return;
     }
     setState(() => _leftColumnHeight = height);
+  }
+
+  void _measureSupportCard() {
+    final box =
+        _supportCardKey.currentContext?.findRenderObject() as RenderBox?;
+    final height = box?.size.height;
+    if (height == null || !mounted) return;
+    if (_supportCardHeight != null &&
+        (_supportCardHeight! - height).abs() < 1) {
+      return;
+    }
+    setState(() => _supportCardHeight = height);
   }
 
   @override
@@ -214,11 +233,32 @@ class _HomeScreenState extends State<HomeScreen> {
             const ChecklistCard(),
             const SizedBox(height: 16),
             const WeatherCard(),
+            const SizedBox(height: 16),
+            const DailyThoughtCard(),
           ];
-          final right =
-              LofiPlayerCard(targetHeight: wide ? _leftColumnHeight : null);
 
-          WidgetsBinding.instance.addPostFrameCallback((_) => _measureLeftColumn());
+          // El alto que le pedimos a la tarjeta de música es el de la
+          // columna izquierda menos lo que ya ocupa la tarjeta de apoyo (y
+          // el hueco entre ambas), para que la columna derecha termine a la
+          // misma altura que la izquierda, igual que antes.
+          final playerTarget = wide && _leftColumnHeight != null
+              ? _leftColumnHeight! -
+                  _rightColumnSpacing -
+                  (_supportCardHeight ?? 0)
+              : null;
+
+          final right = Column(
+            children: [
+              LofiPlayerCard(targetHeight: playerTarget),
+              const SizedBox(height: _rightColumnSpacing),
+              SupportCard(key: _supportCardKey),
+            ],
+          );
+
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            _measureLeftColumn();
+            _measureSupportCard();
+          });
 
           final content = wide
               ? Row(
@@ -242,10 +282,6 @@ class _HomeScreenState extends State<HomeScreen> {
                 child: Column(
                   children: [
                     content,
-                    const SizedBox(height: 24),
-                    const DailyThoughtCard(),
-                    const SizedBox(height: 16),
-                    const SupportCard(),
                     const SizedBox(height: 16),
                     Text(
                       '© 2026 ATO LABS · DARKATOV. Todos los derechos reservados.',
